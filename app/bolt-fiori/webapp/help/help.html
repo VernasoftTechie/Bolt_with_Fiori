@@ -137,6 +137,8 @@
 
 <!-- section:setup|Setup page -->
 <h3>Setup page</h3>
+<p><strong>Required</strong>: the GitHub connection, the target repository and - once - report <code>ZABR_BOLT_DRIVER_INDEX</code>. <strong>Optional</strong>: client name and administrators, the AI provider, the reference library and the Advanced settings. Every section of the Setup page starts with a short box saying whether it is required, what it is for and what happens without it.</p>
+<p><strong>The AI provider is not needed for migrations.</strong> It is used only by <em>AI summary</em> on a migration page (a plain-language summary of the form). <em>Built-in (offline)</em> needs no key and no internet and counts as ready; with OpenAI or Anthropic the form's legacy grab is sent to that provider.</p>
 <p>Open it with <strong>Open setup</strong> in the Setup panel. Only users listed as <strong>Administrators</strong> can change it (everybody, while the list is empty). Everything client-specific is set here - nothing is built into the app.</p>
 <h4>Client</h4>
 <dl>
@@ -252,6 +254,10 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.1.6</h4>
+<ul>
+  <li>The Setup page explains every section: required or optional, what it is for and what happens without it (the AI provider is optional - Built-in is enough).</li>
+</ul>
 <h4>2.1.5</h4>
 <ul>
   <li><strong>Reset connections</strong> on the Setup page (administrators, two confirmations): removes the saved token and key and puts all connection settings back to the installation defaults, optionally also the client name / administrators and the library list.</li>
