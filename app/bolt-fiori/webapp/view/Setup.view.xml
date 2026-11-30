@@ -22,9 +22,11 @@
         <MessageStrip visible="{= ${app>/isAdmin} &amp;&amp; !${app>/sys/AdminsDefined} }" type="Warning" showIcon="true"
                       text="{i18n>noAdminsYet}" class="sapUiSmallMarginBottom"/>
 
+        <FormattedText htmlText="{i18n>whySetup}" class="boltWhy boltWhyIntro"/>
         <!-- Client name (saved when the field is left, like Configure.jsx) -->
         <Panel headerText="{i18n>cfgClient}" class="boltPanel">
           <VBox class="boltFields">
+            <FormattedText htmlText="{i18n>whyClient}" class="boltWhy"/>
             <Label text="{i18n>cfgClientName}" labelFor="cfgCustomer"/>
             <Input id="cfgCustomer" value="{view>/cfg/CustomerName}" placeholder="{i18n>cfgClientPlaceholder}"
                    editable="{app>/isAdmin}" change=".onCustomerBlur"/>
@@ -50,6 +52,7 @@
               </Toolbar>
             </headerToolbar>
             <VBox class="boltFields">
+              <FormattedText htmlText="{i18n>whyGithub}" class="boltWhy"/>
               <VBox visible="{app>/ready/github}">
                 <Text text="{i18n>connectedAs} {app>/setup/GhLogin} ({app>/setup/GhUserName})" class="boltStrong"/>
                 <Text text="{= ${app>/setup/GhScopes} ? ${i18n>tokenScopes} + ' ' + ${app>/setup/GhScopes} : ${i18n>fineGrained} }" class="boltHint"/>
@@ -78,6 +81,7 @@
               </Toolbar>
             </headerToolbar>
             <VBox class="boltFields">
+              <FormattedText htmlText="{i18n>whyAi}" class="boltWhy"/>
               <Text text="{view>/ai/currentText}" class="boltHint"/>
               <Label text="{i18n>cfgAiProvider}" labelFor="cfgAiProvider"/>
               <Select id="cfgAiProvider" selectedKey="{view>/ai/Provider}" enabled="{app>/isAdmin}" width="22rem" change=".onAiProviderChange">
@@ -116,6 +120,7 @@
 
         <!-- 2. Repository (TargetRepo.jsx) - gated until GitHub and AI are ready -->
         <Title text="{i18n>cfgRepository}" level="H2" class="boltSection"/>
+        <FormattedText htmlText="{i18n>whyRepo}" class="boltWhy"/>
         <MessageStrip visible="{= !(${app>/ready/github} &amp;&amp; ${app>/ready/ai}) }" type="Information" showIcon="true"
                       text="{i18n>repoGated}" class="sapUiSmallMarginBottom"/>
         <Panel class="boltPanel" visible="{= ${app>/ready/github} &amp;&amp; ${app>/ready/ai} }">
@@ -156,6 +161,7 @@
             </Toolbar>
           </headerToolbar>
           <VBox class="boltFields">
+            <FormattedText htmlText="{i18n>whyLibrary}" class="boltWhy"/>
             <Text text="{i18n>libHint}" class="boltHint"/>
             <Label text="{i18n>libCategory}" labelFor="libCategory"/>
             <Select id="libCategory" selectedKey="{view>/lib/Category}" enabled="{app>/isAdmin}" width="22rem">
@@ -214,6 +220,7 @@
         <!-- Advanced: the SAP side of the connections and the conventions -->
         <Panel headerText="{i18n>cfgAdvanced}" expandable="true" expanded="false" class="boltPanel">
           <VBox class="boltFields">
+            <FormattedText htmlText="{i18n>whyAdvanced}" class="boltWhy"/>
             <Text text="{i18n>cfgAdvancedHint}" class="boltHint"/>
             <Label text="{i18n>cfgGhApiUrl}" labelFor="cfgApi"/>
             <Input id="cfgApi" value="{view>/cfg/GhApiUrl}" editable="{app>/isAdmin}" placeholder="https://api.github.com"/>
