@@ -75,6 +75,12 @@ The same help is in the app: `app/bolt-fiori/webapp/help/help.html`. Keep the tw
 *Open setup* on the right. See `04_installation.md` part D. Only users listed under
 *Administrators* can change it; everybody can see it.
 
+**Required**: GitHub connection, target repository, and once report `ZABR_BOLT_DRIVER_INDEX`. **Optional**:
+client name / administrators, AI provider, reference library, Advanced. Each section of the page starts with a
+box saying whether it is required, what it is for and what happens without it. The **AI provider is not needed
+for migrations** - it only feeds *AI summary* on a migration page; *Built-in (offline)* is enough and counts as
+ready (with OpenAI / Anthropic the form's legacy grab is sent to that provider).
+
 **Reset connections** (bottom of the Setup page, administrators): for a fresh start with new
 connections. Two confirmations; removes the GitHub token and AI key (`ZABT_BOLT_SECRT`) and puts
 every connection and advanced setting back to the installation defaults (`ZABT_BOLT_SETUP`);
