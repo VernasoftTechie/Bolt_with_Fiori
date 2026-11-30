@@ -143,3 +143,15 @@
   .boltFilterBar.sapMSegB { display: flex; flex-wrap: wrap; width: 100% !important; }
   .boltFilterBar .sapMSegBBtn { width: auto !important; flex: 1 1 auto; }
 }
+
+/* Setup page: why each section matters (required / optional, what for, what happens without it). */
+.boltWhy {
+  display: block;
+  background: var(--sapNeutralBackgroundColor, #f5f6f7);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  margin: 0 0 0.75rem;
+  line-height: 1.4;
+}
+.boltWhy p { margin: 0; }
+.boltWhyIntro { background: var(--sapInformationBackgroundColor, #e8f3ff); border: 1px solid var(--sapInformationBorderColor, #0a6ed1); }
