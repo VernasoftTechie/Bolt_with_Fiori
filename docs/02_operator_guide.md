@@ -86,3 +86,21 @@ connections. Two confirmations; removes the GitHub token and AI key (`ZABT_BOLT_
 every connection and advanced setting back to the installation defaults (`ZABT_BOLT_SETUP`);
 optionally also the client name / administrators and the library list (`ZABT_BOLT_LIB`).
 Migrations, history, drafts and the driver index are never removed.
+
+**Vernasoft e-mail addresses** (Setup page, next to Administrators; v2.2.0): the migration team's
+addresses, comma separated. See chapter 6.
+
+## 6. E-mail notifications (v2.2.0)
+
+- **Vernasoft update → you.** When the migration team writes a new entry into a status file, the next
+  read (a Bolt page opening / refreshing, or job `ZABR_BOLT_SYNC` every 15 minutes) e-mails the user who
+  committed the migration and every user who answered on it (from the history). Content: form, status,
+  waiting on, what is needed, the new entries. Your own answers do not e-mail you.
+- **Your answer → Vernasoft.** Every answer on a migration page (confirm, problem, question, change,
+  concern) is e-mailed to the *Vernasoft e-mail addresses* with the text and the attached files
+  (up to 10 MB per answer; the files are on GitHub in any case).
+- **Prerequisites:** SAPconnect `SCOT` for e-mail; users' e-mail addresses in `SU01`. Check sends in `SOST`.
+- **Switch off:** `STVARV` parameter `ZAB_BOLT_NOTIFY_OFF` = `X`. An e-mail problem never blocks saving.
+- **How it works:** `ZCL_AB_BOLT_NOTIFY` queues in the action handler (a status change without a client
+  event = Vernasoft update; `respond` = client answer) and sends in the saver of the migration BO
+  (`with additional save`, save phase). No communication text is stored in SAP.
