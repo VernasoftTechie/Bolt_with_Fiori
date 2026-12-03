@@ -132,6 +132,9 @@ name is independent of them.)
 | `Z_AB_HR_BOLT_SYNC` | `ZABR_BOLT_SYNC` | both boxes ticked, *Maximum send attempts* 5 | every **15 minutes** |
 | `Z_AB_DA_BOLT_DRIVER_INDEX` | `ZABR_BOLT_DRIVER_INDEX` | *Test run* not ticked | **daily**, at night |
 
+**Once, not a job:** if migrations were started before Bolt (web app, another system), an administrator runs
+`ZABR_BOLT_IMPORT` in SE38 — first with *Test run*, then without (operator guide, section 3).
+
 The sync job retries any form whose transfer to GitHub failed, and reads the status of every open
 migration from GitHub, so the Migration tab and the history table are current even when nobody has
 the app open. Run it under a user with the app's role.
