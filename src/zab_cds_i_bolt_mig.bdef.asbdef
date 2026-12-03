@@ -1,4 +1,4 @@
-managed implementation in class zbp_ab_bolt_mig unique;
+managed with additional save implementation in class zbp_ab_bolt_mig unique;
 strict ( 2 );
 
 // Migrations are created and changed only by the actions below (internal

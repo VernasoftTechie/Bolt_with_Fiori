@@ -6,6 +6,7 @@ define root view entity ZAB_CDS_I_BOLT_SETUP
   key setup_id        as SetupId,
       customer_name   as CustomerName,
       admin_users     as AdminUsers,
+      notify_emails   as NotifyEmails,
       gh_api_url      as GhApiUrl,
       gh_dest         as GhDest,
       ssl_id          as SslId,

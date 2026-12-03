@@ -57,6 +57,12 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
 8. **Filters on Edm.Guid in the custom entities** (`StatusFile`, `Timeline`) — the query class
    accepts the value with or without dashes.
 9. **`STXFADM` / `STXFADMT` / `TNAPR` columns** — read guarded; worst case blank columns.
+10. **v2.2.0 e-mail notifications (`ZCL_AB_BOLT_NOTIFY`)** — the migration BO is now
+    `managed with additional save` with saver `lsc_zab_cds_i_bolt_mig` (only `flush` / `clear` of the
+    notification queues); BCS (`CL_BCS`, `CL_DOCUMENT_BCS`, `add_attachment` with an `&SO_FILENAME=`
+    header) in `save_modified` under strict(2); `BAPI_USER_GET_DETAIL` for SU01 addresses; `pcre` in
+    `replace( )` (7.55+). Test: maintain your own address under *Vernasoft e-mail addresses*, answer on
+    a migration with a screenshot attached, check `SOST`; then let the job read an engineer update.
 
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 
