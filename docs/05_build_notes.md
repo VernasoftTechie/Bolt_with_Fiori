@@ -64,6 +64,14 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     `replace( )` (7.55+). Test: maintain your own address under *Vernasoft e-mail addresses*, answer on
     a migration with a screenshot attached, check `SOST`; then let the job read an engineer update.
 
+11. **v2.3.0 import (`ZCL_AB_BOLT_IMPORT`, `ZABR_BOLT_IMPORT`)** — GitHub `git/matching-refs/heads/<prefix>`
+    (`list_branches`) and the contents API on a folder (`list_folder`, JSON array); direct `MODIFY` of
+    `ZABT_BOLT_MIG/HIST/FILE` (not EML, to keep the original created-at / initiator — the managed BO would
+    overwrite them) under the `BOLT_SERIAL` lock; POSIX regex on the Queued entry; `CONVERT DATE … TIME ZONE 'UTC'`.
+    Rules mirrored and run against all 15 branches of the Dangote repository before writing the ABAP:
+    11 to import, `ctxtest` skipped (copied status file), 3 without a status file skipped. Test: run
+    with *Test run*, compare the list; unit tests `ZCL_AB_BOLT_IMPORT` (ABAP Unit).
+
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 
 ## Parity with the Bolt Console web app

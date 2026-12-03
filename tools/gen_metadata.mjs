@@ -150,6 +150,13 @@ const tpool = {
     ['S', 'P_PREF2', 'Second Smart Form prefix'],
     ['S', 'CB_TEST', 'Test run (nothing saved)'],
   ],
+  ZABR_BOLT_IMPORT: [
+    ['R', '', 'Bolt - import migrations from GitHub'],
+    ['S', 'CB_TEST', 'Test run (nothing saved)'],
+    ['S', 'CB_ALL', 'Also forms not on this system'],
+    ['S', 'P_OWNER', 'Initiator if user unknown'],
+    ['S', 'P_BRANCH', 'Branches (pattern, * = all)'],
+  ],
   ZABR_BOLT_SELFTEST: [
     ['R', '', 'Bolt - backend self-test (export, GitHub, AI)'],
     ['S', 'P_FORM', 'Smart Form'],

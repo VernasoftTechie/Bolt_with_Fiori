@@ -53,6 +53,24 @@ CLASS zcl_ab_bolt_github DEFINITION
         html_url       TYPE string,
       END OF ty_repo_info.
 
+    "! One branch of the repository (v2.3.0 import).
+    TYPES:
+      BEGIN OF ty_branch,
+        name TYPE string,
+        sha  TYPE string,
+      END OF ty_branch,
+      ty_t_branch TYPE STANDARD TABLE OF ty_branch WITH EMPTY KEY.
+
+    "! One entry of a folder on a branch (v2.3.0 import). type = file / dir.
+    TYPES:
+      BEGIN OF ty_item,
+        name TYPE string,
+        path TYPE string,
+        type TYPE string,
+        size TYPE i,
+      END OF ty_item,
+      ty_t_item TYPE STANDARD TABLE OF ty_item WITH EMPTY KEY.
+
     METHODS constructor
       IMPORTING is_endpoint TYPE zcl_ab_bolt_http=>ty_endpoint
                 iv_token    TYPE string
@@ -132,6 +150,19 @@ CLASS zcl_ab_bolt_github DEFINITION
       IMPORTING iv_branch         TYPE string
                 iv_path           TYPE string
       RETURNING VALUE(rs_content) TYPE ty_content
+      RAISING   zcx_ab_bolt.
+
+    "! Branches whose name starts with iv_prefix (e.g. "vernasofttechie-"), sorted by name.
+    METHODS list_branches
+      IMPORTING iv_prefix          TYPE string
+      RETURNING VALUE(rt_branches) TYPE ty_t_branch
+      RAISING   zcx_ab_bolt.
+
+    "! Files and sub-folders of one folder on a branch; empty when the folder does not exist.
+    METHODS list_folder
+      IMPORTING iv_branch       TYPE string
+                iv_path         TYPE string
+      RETURNING VALUE(rt_items) TYPE ty_t_item
       RAISING   zcx_ab_bolt.
 
     "! Writes one text file. iv_sha = SHA of the copy that was read (initial for
@@ -694,6 +725,53 @@ CLASS zcl_ab_bolt_github IMPLEMENTATION.
     rs_content-sha   = ls_res-sha.
     rs_content-text  = cl_abap_codepage=>convert_from( source   = cl_http_utility=>decode_x_base64( lv_b64 )
                                                        codepage = `UTF-8` ).
+  ENDMETHOD.
+
+
+  METHOD list_branches.
+    TYPES:
+      BEGIN OF ty_ref,
+        ref    TYPE string,
+        object TYPE ty_sha,
+      END OF ty_ref,
+      ty_t_ref TYPE STANDARD TABLE OF ty_ref WITH EMPTY KEY.
+    DATA lt_refs TYPE ty_t_ref.
+
+    " matching-refs returns every ref with the prefix in one answer (no paging).
+    DATA(ls_resp) = request( iv_method = `GET` iv_path = repo_path( |/git/matching-refs/heads/{ iv_prefix }| ) ).
+    IF ls_resp-code = 404.
+      RETURN.
+    ENDIF.
+    IF ls_resp-code <> 200.
+      fail( is_response = ls_resp iv_action = `list the branches` ).
+    ENDIF.
+    /ui2/cl_json=>deserialize( EXPORTING json        = ls_resp-body
+                                         pretty_name = /ui2/cl_json=>pretty_mode-low_case
+                               CHANGING  data        = lt_refs ).
+    LOOP AT lt_refs INTO DATA(ls_ref) WHERE ref CP 'refs/heads/*'.
+      APPEND VALUE #( name = substring( val = ls_ref-ref off = strlen( `refs/heads/` ) )
+                      sha  = ls_ref-object-sha ) TO rt_branches.
+    ENDLOOP.
+    SORT rt_branches BY name.
+  ENDMETHOD.
+
+
+  METHOD list_folder.
+    DATA(ls_resp) = request( iv_method = `GET` iv_path = repo_path( |/contents/{ iv_path }?ref={ iv_branch }| ) ).
+    IF ls_resp-code = 404.
+      RETURN.
+    ENDIF.
+    IF ls_resp-code <> 200.
+      fail( is_response = ls_resp iv_action = |list { iv_path }| ).
+    ENDIF.
+    " A file path answers with one object, a folder with an array - only a folder is listed.
+    IF NOT condense( ls_resp-body ) CP '[*'.
+      RETURN.
+    ENDIF.
+    /ui2/cl_json=>deserialize( EXPORTING json        = ls_resp-body
+                                         pretty_name = /ui2/cl_json=>pretty_mode-low_case
+                               CHANGING  data        = rt_items ).
+    SORT rt_items BY name.
   ENDMETHOD.
 
 

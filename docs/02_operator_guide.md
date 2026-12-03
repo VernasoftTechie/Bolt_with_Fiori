@@ -53,6 +53,22 @@ The same help is in the app: `app/bolt-fiori/webapp/help/help.html`. Keep the tw
   staged; *Read from GitHub hh:mm* is the time of the last read. *open 3 d* under the
   status date = time since the commit (*took* when completed). *Export* saves the list.
 
+### Migrations started before Bolt — report `ZABR_BOLT_IMPORT` (v2.3.0, administrators)
+
+Brings every migration that is on GitHub but not in this system's Bolt into the list: tickets of the
+Bolt Console web app, or committed from another SAP system.
+- SE38 → `ZABR_BOLT_IMPORT`. Selection: *Test run* (default on), *Also forms not on this system*,
+  *Initiator if user unknown* (default: you), *Branches* (pattern, `*` = all).
+- Per branch with the Setup prefix: reads the status file (`<status folder>/*_status.md`), checks the
+  file belongs to that branch (its title gives the branch name — copied test branches are skipped), takes
+  the form from the legacy-grab snapshot `<branch>/<FORM>.md` (else the title), and saves one
+  `ZABT_BOLT_MIG` row, one `ZABT_BOLT_HIST` row per status entry (client headings → client events,
+  other headings → engineer) plus *Imported from GitHub*, and one `ZABT_BOLT_FILE` row per file.
+- Serial no.: the one Bolt wrote into the Queued entry when free here, else the next free (oldest first).
+  Created at = time of the Queued entry; initiator = the user of the Queued entry if that user exists here.
+- Never writes to GitHub; skips migrations already in Bolt (same branch, or same form and run).
+  Same serial lock as *Commit*. Afterwards `ZABR_BOLT_SYNC` keeps them current.
+
 ## 4. Work on one migration — click a row
 
 - A **draft** shows the reason it is not on GitHub yet with **Send to GitHub** / **Discard draft**.
