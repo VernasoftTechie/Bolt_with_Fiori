@@ -96,6 +96,12 @@
      <DOMVALUE_L>REPROCESSED</DOMVALUE_L>
      <DDTEXT>Replaced by a re-process run</DDTEXT>
     </DD07V>
+    <DD07V>
+     <VALPOS>0015</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>IMPORTED</DOMVALUE_L>
+     <DDTEXT>Imported from GitHub</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>
