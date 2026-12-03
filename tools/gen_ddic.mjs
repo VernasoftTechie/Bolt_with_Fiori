@@ -112,6 +112,7 @@ const F = {
       ['QUESTION', 'Question asked'], ['CHANGE', 'Change requested'], ['CONCERN', 'Concern raised'],
       ['STOPPED', 'Stop requested'], ['RESUMED', 'Resumed'], ['DOCS_ADDED', 'Legacy documents added'],
       ['DOCS_REMOVED', 'Legacy documents removed from the list'], ['REPROCESSED', 'Replaced by a re-process run'],
+      ['IMPORTED', 'Imported from GitHub'],
     ],
     t: ['Event', 'Event', 'Status history event', 'Bolt migration status history event'],
   },
