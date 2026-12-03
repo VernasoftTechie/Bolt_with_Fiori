@@ -50,7 +50,7 @@ const T = {
   Setup: {
     keys: ['SetupId'], etag: true,
     props: {
-      SetupId: S, CustomerName: S, AdminUsers: S, GhApiUrl: S, GhDest: S, SslId: S, GhTokenSet: B, GhLogin: S, GhUserName: S,
+      SetupId: S, CustomerName: S, AdminUsers: S, NotifyEmails: S, GhApiUrl: S, GhDest: S, SslId: S, GhTokenSet: B, GhLogin: S, GhUserName: S,
       GhScopes: S, GhConnectedAt: TS, GhRepo: S, GhBaseBranch: S, GhBranchPfx: S, GhPrivate: B, GhCanPush: B, GhCheckRes: S,
       GhCheckMsg: S, GhCheckedAt: TS, StatusFolder: S, LibFolder: S, AiProvider: S, AiModel: S, AiBaseUrl: S, AiDest: S,
       AiMaxTokens: I, AiKeySet: B, AiCheckRes: S, AiCheckMsg: S, AiCheckedAt: TS, FormPrefixes: S, CountVolume: B, ...admin,
@@ -145,7 +145,7 @@ const LABELS = { queued: 'Queued', in_progress: 'In Progress', interface_complet
 
 const db = {
   Setup: [{
-    SetupId: 'DEFAULT', CustomerName: 'Dangote (example data)', AdminUsers: '', GhApiUrl: 'https://api.github.com', GhDest: '', SslId: 'ANONYM',
+    SetupId: 'DEFAULT', CustomerName: 'Dangote (example data)', AdminUsers: '', NotifyEmails: '', GhApiUrl: 'https://api.github.com', GhDest: '', SslId: 'ANONYM',
     GhTokenSet: true, GhLogin: 'VernasoftTechie', GhUserName: 'Vernasoft Techie', GhScopes: '', GhConnectedAt: iso(ago(300)),
     GhRepo: 'VernasoftTechie/Smartform-Adobe-Migration', GhBaseBranch: 'main', GhBranchPfx: 'vernasofttechie', GhPrivate: true,
     GhCanPush: true, GhCheckRes: 'OK', GhCheckMsg: '✓ VernasoftTechie/Smartform-Adobe-Migration · private · default branch main · push access',
@@ -285,7 +285,7 @@ function sysInfo() {
   const admins = (s.AdminUsers || '').toUpperCase().split(',').map((x) => x.trim()).filter(Boolean);
   return { SystemId: SYSID, Client: '100', HostName: 's4d-app01 (example)', UserName: ME, CustomerName: s.CustomerName, SetupExists: true,
     IsAdmin: !admins.length || admins.includes(ME), AdminsDefined: admins.length > 0, GitHubReady: github, RepoReady: repo, AiReady: ai,
-    Live: github && repo && ai, RepoUrl: s.GhRepo ? `https://github.com/${s.GhRepo}` : '', IndexBuilt: true, AppVersion: '2.1.6 (mock)' };
+    Live: github && repo && ai, RepoUrl: s.GhRepo ? `https://github.com/${s.GhRepo}` : '', IndexBuilt: true, AppVersion: '2.2.0 (mock)' };
 }
 
 // --------------------------------------------------------------- helpers
@@ -422,7 +422,7 @@ async function runAction(set, keys, name, p, messages) {
         const identity = p.ClearIdentity === 'X';
         const library = p.ClearLibrary === 'X';
         Object.assign(s, {
-          CustomerName: identity ? '' : s.CustomerName, AdminUsers: identity ? '' : s.AdminUsers,
+          CustomerName: identity ? '' : s.CustomerName, AdminUsers: identity ? '' : s.AdminUsers, NotifyEmails: identity ? '' : s.NotifyEmails,
           GhApiUrl: 'https://api.github.com', GhDest: '', SslId: 'ANONYM', GhTokenSet: false, GhLogin: '', GhUserName: '', GhScopes: '',
           GhConnectedAt: null, GhRepo: '', GhBaseBranch: '', GhBranchPfx: 'vernasofttechie', GhPrivate: false, GhCanPush: false,
           GhCheckRes: '', GhCheckMsg: '', GhCheckedAt: null, StatusFolder: 'docs/legacy_grab', LibFolder: 'docs/global_data',

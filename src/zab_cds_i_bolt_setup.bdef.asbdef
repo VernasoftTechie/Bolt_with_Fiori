@@ -39,6 +39,7 @@ etag master LocalChanged
     SetupId       = setup_id;
     CustomerName  = customer_name;
     AdminUsers    = admin_users;
+    NotifyEmails  = notify_emails;
     GhApiUrl      = gh_api_url;
     GhDest        = gh_dest;
     SslId         = ssl_id;
