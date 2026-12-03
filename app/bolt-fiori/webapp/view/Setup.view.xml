@@ -35,6 +35,10 @@
             <Input id="cfgAdmins" value="{view>/cfg/AdminUsers}" placeholder="{i18n>cfgAdminsPlaceholder}"
                    editable="{app>/isAdmin}" change=".onAdminsBlur"/>
             <Text text="{i18n>cfgAdminsHint}" class="boltHint"/>
+            <Label text="{i18n>cfgNotify}" labelFor="cfgNotify"/>
+            <Input id="cfgNotify" value="{view>/cfg/NotifyEmails}" placeholder="{i18n>cfgNotifyPlaceholder}"
+                   editable="{app>/isAdmin}" change=".onNotifyBlur"/>
+            <Text text="{i18n>cfgNotifyHint}" class="boltHint"/>
           </VBox>
         </Panel>
 

@@ -53,7 +53,7 @@ sap.ui.define([
       var oSetup = this.appModel().getProperty("/setup") || {};
       var oView = this.getView().getModel("view");
       oView.setProperty("/cfg", {
-        CustomerName: oSetup.CustomerName || "", AdminUsers: oSetup.AdminUsers || "",
+        CustomerName: oSetup.CustomerName || "", AdminUsers: oSetup.AdminUsers || "", NotifyEmails: oSetup.NotifyEmails || "",
         GhApiUrl: oSetup.GhApiUrl || "", SslId: oSetup.SslId || "", GhDest: oSetup.GhDest || "", AiDest: oSetup.AiDest || "",
         StatusFolder: oSetup.StatusFolder || "", LibFolder: oSetup.LibFolder || "", FormPrefixes: oSetup.FormPrefixes || "",
         CountVolume: formatter.isX(oSetup.CountVolume)
@@ -157,6 +157,23 @@ sap.ui.define([
       var sAdmins = (this.getView().getModel("view").getProperty("/cfg/AdminUsers") || "").toUpperCase().replace(/\s+/g, "");
       if (sAdmins === (this.appModel().getProperty("/setup/AdminUsers") || "")) { return; }
       this._patch({ AdminUsers: sAdmins }, this.i18n("savedAdmins"));
+    },
+
+    /** Vernasoft e-mail addresses (v2.2.0): every client answer is e-mailed to them, with its files. */
+    onNotifyBlur: function () {
+      var sMails = (this.getView().getModel("view").getProperty("/cfg/NotifyEmails") || "").toLowerCase()
+        .split(/[\s,;]+/).filter(function (s) { return s; }).join(", ");
+      var aBad = sMails ? sMails.split(", ").filter(function (s) { return !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(s); }) : [];
+      if (aBad.length) {
+        MessageToast.show(this.i18n("notifyInvalid", [aBad.join(", ")]));
+        return;
+      }
+      if (sMails.length > 255) {
+        MessageToast.show(this.i18n("notifyTooLong"));
+        return;
+      }
+      if (sMails === (this.appModel().getProperty("/setup/NotifyEmails") || "")) { return; }
+      this._patch({ NotifyEmails: sMails }, this.i18n("savedNotify"));
     },
 
     onSaveAdvanced: function () {
