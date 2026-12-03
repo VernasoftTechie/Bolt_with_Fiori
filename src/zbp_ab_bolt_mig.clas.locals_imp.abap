@@ -234,6 +234,22 @@ CLASS lhc_migration IMPLEMENTATION.
       RETURN.
     ENDIF.
 
+    " v2.2.0 notification: a status-file change that Bolt did not write itself (no client
+    " event = read by a page refresh or ZABR_BOLT_SYNC) is a Vernasoft update - e-mail the
+    " users of the migration. Sent by the saver (save phase), never blocks the save.
+    IF iv_event IS INITIAL AND is_mig-StatusSha IS NOT INITIAL AND is_read-sha <> is_mig-StatusSha.
+      zcl_ab_bolt_notify=>queue( VALUE #( mig_uuid   = is_mig-MigUuid
+                                          form_name  = is_mig-FormName
+                                          form_descr = is_mig-FormDescr
+                                          created_by = is_mig-CreatedBy
+                                          status     = is_read-status-status
+                                          waiting_on = is_read-status-waiting_on
+                                          note       = is_read-status-note
+                                          entries    = zcl_ab_bolt_notify=>new_entries(
+                                                         it_entries = is_read-entries
+                                                         iv_since   = CONV #( is_mig-StatusUpdated ) ) ) ).
+    ENDIF.
+
     DATA(lv_status)  = CONV zabt_bolt_mig-mig_status( is_read-status-status ).
     DATA(lv_waiting) = CONV zabt_bolt_mig-waiting_on( is_read-status-waiting_on ).
     DATA(lv_stop)    = CONV abap_boolean( is_read-status-stop ).
@@ -622,11 +638,20 @@ CLASS lhc_migration IMPLEMENTATION.
             RAISE EXCEPTION NEW zcx_ab_bolt( iv_text = lv_refusal ).
           ENDIF.
           DATA(lv_kind) = to_lower( condense( CONV string( ls_key-%param-Kind ) ) ).
+          DATA(lt_uploads) = zcl_ab_bolt_mig_svc=>parse_uploads( ls_key-%param-FilesJson ).
           DATA(ls_action) = zcl_ab_bolt_mig_svc=>respond(
                               is_mig   = to_svc( ls_mig )
                               iv_kind  = lv_kind
                               iv_text  = ls_key-%param-Text
-                              it_files = zcl_ab_bolt_mig_svc=>parse_uploads( ls_key-%param-FilesJson ) ).
+                              it_files = lt_uploads ).
+          " v2.2.0: the Vernasoft addresses of the Setup page get the answer and its files (sent at save)
+          zcl_ab_bolt_notify=>queue_client( VALUE #( form_name  = ls_mig-FormName
+                                                     form_descr = ls_mig-FormDescr
+                                                     branch     = ls_mig-BranchName
+                                                     kind       = lv_kind
+                                                     text       = ls_key-%param-Text
+                                                     user       = sy-uname
+                                                     files      = lt_uploads ) ).
           add_files( is_mig = ls_mig it_files = ls_action-files ).
           IF ls_action-files IS NOT INITIAL.
             MODIFY ENTITIES OF zab_cds_i_bolt_mig IN LOCAL MODE
@@ -851,6 +876,30 @@ CLASS lhc_migration IMPLEMENTATION.
                                                          iv_text     = lx_error->get_text( ) ) ) TO reported-migration.
       ENDTRY.
     ENDLOOP.
+  ENDMETHOD.
+
+ENDCLASS.
+
+
+"! v2.2.0: e-mails in the save phase (the only phase that may send them). The managed
+"! save of the migration rows is unchanged; this saver only empties the notification
+"! queues of ZCL_AB_BOLT_NOTIFY (Vernasoft updates -> users, client answers -> Vernasoft).
+CLASS lsc_zab_cds_i_bolt_mig DEFINITION INHERITING FROM cl_abap_behavior_saver.
+  PROTECTED SECTION.
+    METHODS save_modified REDEFINITION.
+    METHODS cleanup_finalize REDEFINITION.
+ENDCLASS.
+
+
+CLASS lsc_zab_cds_i_bolt_mig IMPLEMENTATION.
+
+  METHOD save_modified.
+    zcl_ab_bolt_notify=>flush( ).
+  ENDMETHOD.
+
+
+  METHOD cleanup_finalize.
+    zcl_ab_bolt_notify=>clear( ).
   ENDMETHOD.
 
 ENDCLASS.

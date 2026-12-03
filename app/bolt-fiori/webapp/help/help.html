@@ -144,6 +144,7 @@
 <dl>
   <dt>Client name</dt><dd>Shown in the header. Saved when you leave the field.</dd>
   <dt>Administrators</dt><dd>SAP user IDs, comma separated. Saved when you leave the field. Your own user must be in the list (the app refuses a list without you, so nobody locks themselves out).</dd>
+  <dt>Vernasoft e-mail addresses</dt><dd>E-mail addresses of the migration team, comma separated (up to 255 characters - a team mailbox keeps it short). Every answer sent in Bolt - confirmation, problem, question, change request, concern - is e-mailed to them, with the attached files. Blank = no e-mail. See <em>E-mail notifications</em>.</dd>
 </dl>
 <h4>1. Connections</h4>
 <dl>
@@ -170,10 +171,22 @@
 <h4>Reset connections (administrators)</h4>
 <p>For a fresh start with new connections (another GitHub account or repository, another AI provider, a moved system). <strong>Reset all connections...</strong> at the bottom of the Setup page asks twice:</p>
 <ol>
-  <li>The first window lists what is removed - the GitHub token and the AI key (deleted from table <code>ZABT_BOLT_SECRT</code>), the GitHub connection, target repository, AI provider settings and the Advanced settings (back to the installation defaults in <code>ZABT_BOLT_SETUP</code>) - and what is kept. Two options: also clear the <em>client name and administrators</em>, also clear the <em>reference library list</em> (<code>ZABT_BOLT_LIB</code>; the files stay on GitHub). It warns when migrations or drafts are still open.</li>
+  <li>The first window lists what is removed - the GitHub token and the AI key (deleted from table <code>ZABT_BOLT_SECRT</code>), the GitHub connection, target repository, AI provider settings and the Advanced settings (back to the installation defaults in <code>ZABT_BOLT_SETUP</code>) - and what is kept. Two options: also clear the <em>client name, administrators and Vernasoft e-mail addresses</em>, also clear the <em>reference library list</em> (<code>ZABT_BOLT_LIB</code>; the files stay on GitHub). It warns when migrations or drafts are still open.</li>
   <li>The second window is the final confirmation; <em>Cancel</em> is the default.</li>
 </ol>
 <p>Never removed: migrations, their status history and file lists, drafts, the driver index. Open migrations live on branches of the current repository - connect the same repository again to keep following them. After the reset enter the connections again as in <em>Setup page</em> above.</p>
+
+<!-- section:mail|E-mail notifications -->
+<h3>E-mail notifications</h3>
+<p>Bolt sends two kinds of e-mail, through SAPconnect (the same way your invoice programs send mail):</p>
+<dl>
+  <dt>To you, when Vernasoft posts an update</dt>
+  <dd>When the migration team writes a new entry into a migration's status file, the next read (opening or refreshing a Bolt page, or the job <code>ZABR_BOLT_SYNC</code> every 15 minutes) e-mails the <strong>user who committed the migration</strong> and <strong>every user who answered on it</strong> (confirmed, asked, reported a problem, requested a change or raised a concern). The e-mail shows the form, the new status, whether it is waiting on you, what is needed, and the new entries. Your own answers do not send you an e-mail.</dd>
+  <dt>To Vernasoft, when you answer</dt>
+  <dd>Every answer you send on a migration page is e-mailed to the <strong>Vernasoft e-mail addresses</strong> of the Setup page, with your text and <strong>the files you attached</strong> (screenshots, documents; up to 10 MB in total per answer - larger files are still on GitHub).</dd>
+</dl>
+<p><strong>Needed once:</strong> SAPconnect (transaction <code>SCOT</code>) set up for e-mail, and each user's e-mail address in the user master (<code>SU01</code> &gt; Address). Users without an address get no e-mail. Sent and failed e-mails are visible in <code>SOST</code>.</p>
+<p><strong>Switch off:</strong> TVARVC parameter (<code>STVARV</code>) <code>ZAB_BOLT_NOTIFY_OFF</code> = <code>X</code> stops all Bolt e-mails; remove it to start them again. An e-mail problem never stops Bolt from saving a status or an answer.</p>
 
 <!-- section:prereq|Before you start (prerequisites) -->
 <h3>Before you start - prerequisites</h3>
@@ -254,6 +267,12 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.2.0</h4>
+<ul>
+  <li><strong>E-mail notifications</strong>: when Vernasoft posts an update on a migration, the user who committed it and everyone who answered on it get an e-mail (form, status, what is needed, the new entries).</li>
+  <li>Every answer sent in Bolt (confirmation, problem, question, change request, concern) is e-mailed to the new Setup field <strong>Vernasoft e-mail addresses</strong>, with the attached files.</li>
+  <li>Needs SAPconnect (SCOT) and the users' e-mail addresses in SU01; TVARVC <code>ZAB_BOLT_NOTIFY_OFF</code> = X switches the e-mails off. See <em>E-mail notifications</em>.</li>
+</ul>
 <h4>2.1.6</h4>
 <ul>
   <li>The Setup page explains every section: required or optional, what it is for and what happens without it (the AI provider is optional - Built-in is enough).</li>

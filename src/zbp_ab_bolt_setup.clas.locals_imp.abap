@@ -145,6 +145,7 @@ CLASS lhc_setup IMPLEMENTATION.
     rs_row = VALUE #( setup_id      = is_setup-SetupId
                       customer_name = is_setup-CustomerName
                       admin_users   = is_setup-AdminUsers
+                      notify_emails = is_setup-NotifyEmails
                       gh_api_url    = is_setup-GhApiUrl
                       gh_dest       = is_setup-GhDest
                       ssl_id        = is_setup-SslId
@@ -578,19 +579,21 @@ CLASS lhc_setup IMPLEMENTATION.
 
       DATA(lv_customer) = ls_setup-CustomerName.
       DATA(lv_admins)   = ls_setup-AdminUsers.
+      DATA(lv_notify)   = ls_setup-NotifyEmails.
       IF lv_identity = abap_true.
-        CLEAR: lv_customer, lv_admins.
+        CLEAR: lv_customer, lv_admins, lv_notify.
       ENDIF.
 
       MODIFY ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
         ENTITY Setup
-          UPDATE FIELDS ( CustomerName AdminUsers GhApiUrl GhDest SslId GhTokenSet GhLogin GhUserName GhScopes
+          UPDATE FIELDS ( CustomerName AdminUsers NotifyEmails GhApiUrl GhDest SslId GhTokenSet GhLogin GhUserName GhScopes
                           GhConnectedAt GhRepo GhBaseBranch GhBranchPfx GhPrivate GhCanPush GhCheckRes GhCheckMsg
                           GhCheckedAt StatusFolder LibFolder AiProvider AiModel AiBaseUrl AiDest AiMaxTokens AiKeySet
                           AiCheckRes AiCheckMsg AiCheckedAt FormPrefixes CountVolume )
           WITH VALUE #( ( %tky          = ls_setup-%tky
                           CustomerName  = lv_customer
                           AdminUsers    = lv_admins
+                          NotifyEmails  = lv_notify
                           GhApiUrl      = ls_default-gh_api_url
                           GhDest        = ls_default-gh_dest
                           SslId         = ls_default-ssl_id

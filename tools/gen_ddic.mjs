@@ -34,6 +34,7 @@ const F = {
   SETUP_ID: { type: 'C10', t: ['Setup', 'Setup ID', 'Setup ID', 'Bolt setup ID (always DEFAULT)'] },
   CUSTOMER_NAME: { type: 'C80', lower: true, t: ['Client', 'Client name', 'Client name shown in the app', 'Bolt client name shown in the app header'] },
   ADMIN_USERS: { type: 'C255', t: ['Admins', 'Administrators', 'Bolt administrators (SAP user IDs)', 'Bolt administrators, comma separated SAP user IDs'] },
+  NOTIFY_EMAILS: { type: 'C255', t: ['VS e-mails', 'Vernasoft e-mails', 'Vernasoft e-mail addresses', 'Vernasoft e-mail addresses notified of client answers'] },
   GH_API_URL: { type: 'C255', lower: true, t: ['GitHub API', 'GitHub API URL', 'GitHub API URL', 'Bolt GitHub API base URL (https://api.github.com)'] },
   SSL_ID: { type: 'C6', t: ['SSL ID', 'SSL client ID', 'SSL client identity (STRUST)', 'Bolt SSL client PSE for outbound HTTPS (ANONYM/DFAULT)'] },
   GH_REPO: { type: 'C140', lower: true, t: ['Repository', 'Target repository', 'Target repository (owner/name)', 'Bolt target GitHub repository owner/name'] },
@@ -164,7 +165,7 @@ const tables = [
   {
     name: 'ZABT_BOLT_SETUP', art: 'APPL2', text: 'Bolt: client setup (GitHub, AI, conventions)',
     fields: [
-      ['SETUP_ID', 'SETUP_ID', true], ['CUSTOMER_NAME'], ['ADMIN_USERS'],
+      ['SETUP_ID', 'SETUP_ID', true], ['CUSTOMER_NAME'], ['ADMIN_USERS'], ['NOTIFY_EMAILS'],
       ['GH_API_URL'], ['GH_DEST', STD.DEST], ['SSL_ID'], ['GH_TOKEN_SET'], ['GH_LOGIN'], ['GH_USER_NAME'],
       ['GH_SCOPES'], ['GH_CONNECTED_AT'], ['GH_REPO'], ['GH_BASE_BRANCH'], ['GH_BRANCH_PFX'], ['GH_PRIVATE'],
       ['GH_CAN_PUSH'], ['GH_CHECK_RES'], ['GH_CHECK_MSG'], ['GH_CHECKED_AT'], ['STATUS_FOLDER'], ['LIB_FOLDER'],
