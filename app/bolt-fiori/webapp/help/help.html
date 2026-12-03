@@ -78,6 +78,13 @@
 </dl>
 <h4>Filters</h4>
 <p><em>All</em>, <em>Needs me</em> (waiting on you - highlighted, and counted on the tab), <em>In progress</em>, <em>Stopped</em>, <em>Completed</em>. <em>Show replaced runs</em> also lists stopped runs that were re-processed.</p>
+<h4>Migrations that started before Bolt (import)</h4>
+<p>Migrations that are on GitHub but were never committed from this system - tickets started with the Bolt Console web app, or committed from another SAP system - are brought into this list by report <code>ZABR_BOLT_IMPORT</code> (administrators, SE38). It reads every branch of the target repository and, for each migration not in Bolt yet, saves its serial number (the one in its status file when it is free here, otherwise the next one), status, dates, complexity, one history row per status-file entry and its files. Nothing is written to GitHub, and migrations already in Bolt are not touched.</p>
+<ul>
+  <li>Run it first with <em>Test run</em> (the default) and read the list: <em>To import</em>, or <em>Skipped</em> with the reason (already in Bolt, no status file, a copied test branch, a form that does not exist on this system).</li>
+  <li>Then run it again without <em>Test run</em>. The migrations appear here at once; from then on they are read from GitHub like every other migration, and their e-mails go to the user named in the Queued entry (or to <em>Initiator if user unknown</em>).</li>
+  <li><em>Also forms not on this system</em> imports those too, for the record. Their history shows <em>Imported from GitHub</em> as the last event.</li>
+</ul>
 <p>The list shows the status saved in SAP. It is read from GitHub every time you open or refresh the dashboard (also the browser refresh), <strong>every 2 minutes while the page stays open</strong> (not while you have forms ticked or a dialog open, and not while the browser tab is in the background), by the background job every 15 minutes, and at once with <strong>Read statuses</strong>. SAP reads each migration at most once a minute, however many people have the app open, so GitHub's limit is never reached. <em>Read from GitHub hh:mm</em> next to the button is the time of the last read. Under the status date, <em>open 3 d</em> is the time since the form was committed (<em>took</em> for a completed migration). The spreadsheet button exports the list with dates (committed, picked up, completed) for progress analysis.</p>
 
 <!-- section:detail|A migration page -->
@@ -196,7 +203,7 @@
   <li><strong>STRUST</strong>: the root and intermediate certificates of <code>api.github.com</code> in the PSE of <em>Advanced - SSL client identity</em> (default <em>SSL Client Anonymous</em>), then SMICM - Exit Soft.</li>
   <li>A proxy, if needed: SICF - Client - Proxy Settings.</li>
   <li>Roles: S_SERVICE for the OData service group <code>ZAB_UI_BOLT_O4</code> for all users; <code>S_TABU_NAM</code> on table <code>ZABT_BOLT_SECRT</code> for Basis only.</li>
-  <li>Jobs: <code>ZABR_BOLT_SYNC</code> every 15 minutes, <code>ZABR_BOLT_DRIVER_INDEX</code> daily. Run the driver index once after installation - until then the Setup panel shows <em>Driver index not built</em> and only NACE drivers are known (see <em>Glossary - Driver index</em>).</li>
+  <li>Jobs: <code>ZABR_BOLT_SYNC</code> every 15 minutes, <code>ZABR_BOLT_DRIVER_INDEX</code> daily. Once, if migrations were started before Bolt: <code>ZABR_BOLT_IMPORT</code> (see <em>3 Migrations</em>). Run the driver index once after installation - until then the Setup panel shows <em>Driver index not built</em> and only NACE drivers are known (see <em>Glossary - Driver index</em>).</li>
 </ul>
 <h4>GitHub</h4>
 <ul>
@@ -267,6 +274,11 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.3.0</h4>
+<ul>
+  <li><strong>Import migrations from GitHub</strong>: report <code>ZABR_BOLT_IMPORT</code> (administrators) brings migrations that started before Bolt - with the web app or from another SAP system - into the <em>3 Migrations</em> tab with their serial number, status, dates and history. Test run first; nothing is written to GitHub. See <em>3 Migrations</em>.</li>
+  <li>New history event <em>Imported from GitHub</em>.</li>
+</ul>
 <h4>2.2.0</h4>
 <ul>
   <li><strong>E-mail notifications</strong>: when Vernasoft posts an update on a migration, the user who committed it and everyone who answered on it get an e-mail (form, status, what is needed, the new entries).</li>
