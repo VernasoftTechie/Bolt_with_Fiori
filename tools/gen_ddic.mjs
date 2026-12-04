@@ -65,6 +65,7 @@ const F = {
   AI_CHECK_MSG: { type: 'C255', lower: true, t: ['Message', 'AI message', 'Message of the AI connection test', 'Bolt message of the last AI connection test'] },
   AI_CHECKED_AT: { type: 'TS', t: ['Tested', 'AI tested at', 'AI connection tested at', 'Bolt AI connection tested at'] },
   FORM_PREFIXES: { type: 'C60', t: ['Prefixes', 'Form name prefixes', 'Custom Smart Form prefixes (Z,Y)', 'Bolt custom Smart Form name prefixes, comma separated'] },
+  PROD_SYSTEM: { type: 'BOOL', t: ['PRD', 'Production system', 'Confirmed as the production system', 'Bolt runs in the production system (confirmed by an admin)'] },
   COUNT_VOLUME: { type: 'BOOL', t: ['Volume', 'Count volume', 'Count output volume (NAST)', 'Bolt count output volume from NAST in the legacy grab'] },
 
   SERIAL_NO: { type: 'INT4', t: ['Serial', 'Serial no.', 'Serial number', 'Bolt migration serial number'] },
@@ -171,7 +172,8 @@ const tables = [
       ['GH_SCOPES'], ['GH_CONNECTED_AT'], ['GH_REPO'], ['GH_BASE_BRANCH'], ['GH_BRANCH_PFX'], ['GH_PRIVATE'],
       ['GH_CAN_PUSH'], ['GH_CHECK_RES'], ['GH_CHECK_MSG'], ['GH_CHECKED_AT'], ['STATUS_FOLDER'], ['LIB_FOLDER'],
       ['AI_PROVIDER'], ['AI_MODEL'], ['AI_BASE_URL'], ['AI_DEST', STD.DEST], ['AI_MAX_TOKENS'], ['AI_KEY_SET'],
-      ['AI_CHECK_RES'], ['AI_CHECK_MSG'], ['AI_CHECKED_AT'], ['FORM_PREFIXES'], ['COUNT_VOLUME'], ...admin,
+      ['AI_CHECK_RES'], ['AI_CHECK_MSG'], ['AI_CHECKED_AT'], ['FORM_PREFIXES'], ['COUNT_VOLUME'],
+      ['PROD_SYSTEM'], ['PROD_CONF_BY', STD.USER], ['PROD_CONF_AT', STD.TS], ...admin,
     ],
   },
   {
@@ -214,6 +216,15 @@ const tables = [
   {
     name: 'ZABT_BOLT_DRVIX', art: 'APPL1', text: 'Bolt: Smart Form driver program index',
     fields: [['FORM_NAME', STD.FORM, true], ['PROG_NAME', STD.PROG, true], ['INDEXED_AT', STD.TS]],
+  },
+  {
+    // v2.5.0: complexity signal per Smart Form for the Smart Forms tab, kept by the daily
+    // driver-index job (recalculated only when the form changed since: FORM_CHG_DATE/TIME).
+    name: 'ZABT_BOLT_FCPLX', art: 'APPL1', text: 'Bolt: Smart Form complexity signal (daily job)',
+    fields: [
+      ['FORM_NAME', STD.FORM, true], ['COMPLEXITY'], ['COMPLEXITY_INFO'], ['FORM_CHG_DATE', 'SYDATUM'],
+      ['FORM_CHG_TIME', 'SYUZEIT'], ['CALC_AT', STD.TS], ['CALC_BY', STD.USER],
+    ],
   },
 ];
 
