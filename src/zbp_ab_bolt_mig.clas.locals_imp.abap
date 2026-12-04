@@ -898,6 +898,11 @@ CLASS lhc_migration IMPLEMENTATION.
           IF lv_refusal IS NOT INITIAL.
             RAISE EXCEPTION NEW zcx_ab_bolt( iv_text = lv_refusal ).
           ENDIF.
+          " v2.5.0: in the production system the code is not activated here.
+          IF zcl_ab_bolt_config=>is_production( ) = abap_true.
+            RAISE EXCEPTION NEW zcx_ab_bolt( iv_text = |Check code is off: { sy-sysid } is confirmed as the production system (Setup page). | &&
+                                                       |The code is checked when it is activated in the development system.| ).
+          ENDIF.
           DATA(ls_result) = NEW zcl_ab_bolt_code_check( )->check_branch( condense( CONV string( ls_mig-BranchName ) ) ).
           DATA(lv_report) = zcl_ab_bolt_code_check=>report( ls_result ).
           DATA(ls_read) = zcl_ab_bolt_mig_svc=>post_code_check( is_mig = to_svc( ls_mig ) is_result = ls_result ).

@@ -87,6 +87,16 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     exact). Not verified in SAP yet: run the ABAP Unit tests of `ZCL_AB_BOLT_CODE_CHECK` (B22 is reproduced
     there as the error case), then *Check code* on a migration with a pushed interface.
 
+13. **v2.5.0 complexity store + system role** — table `ZABT_BOLT_FCPLX` filled by `ZCL_AB_BOLT_COMPLEXITY=>refresh`
+    from `ZABR_BOLT_DRIVER_INDEX` (after the driver index is saved; test run shows, does not save); a form is rated
+    again only when STXFADM `LASTDATE`/`LASTTIME` differ from the stored ones (`LASTTIME` newly read in
+    `ZCL_AB_BOLT_FORM_CATALOG` - if this field were missing the dynamic select would leave *Last changed* blank:
+    check it on first use). Smart Forms query reads the table (filter `Complexity`). Setup: `PROD_SYSTEM`,
+    `PROD_CONF_BY`, `PROD_CONF_AT`, actions `confirmProduction` / `revokeProduction` (admins), `checkCode`
+    refused when confirmed; SystemInfo `ProdSystem`, `ClientRole` (T000-CCCATEGORY). Mock-tested: confirm,
+    panel hidden, switch back, panel shown, complexity column and filter. Not activated in SAP yet; unit tests
+    `ZCL_AB_BOLT_COMPLEXITY`.
+
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 
 ## Parity with the Bolt Console web app

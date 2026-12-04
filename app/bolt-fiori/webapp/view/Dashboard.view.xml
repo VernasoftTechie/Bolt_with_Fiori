@@ -52,6 +52,13 @@
                 </SegmentedButton>
                 <OverflowToolbar class="boltToolbar">
                   <SearchField value="{view>/search}" liveChange=".onFormSearch" width="22rem" placeholder="{i18n>searchForms}"/>
+                  <Select selectedKey="{view>/cplxFilter}" change=".onFormFilter" tooltip="{i18n>colComplexity}" width="12rem">
+                    <core:Item key="all" text="{i18n>cplxAll}"/>
+                    <core:Item key="high" text="{i18n>cplxHigh}"/>
+                    <core:Item key="medium" text="{i18n>cplxMedium}"/>
+                    <core:Item key="low" text="{i18n>cplxLow}"/>
+                    <core:Item key="none" text="{i18n>cplxNone}"/>
+                  </Select>
                   <ToolbarSpacer/>
                   <Button icon="sap-icon://excel-attachment" tooltip="{i18n>exportForms}" press=".onExportForms" type="Transparent"/>
                   <Button text="{= ${view>/selectedCount} > 0 ? ${i18n>next} + ' (' + ${view>/selectedCount} + ')' : ${i18n>next} }"
@@ -79,6 +86,7 @@
                     <Column width="7rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPackage}"/></Column>
                     <Column minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colPrinting}"/></Column>
                     <Column width="8rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colChanged}"/></Column>
+                    <Column width="7rem" minScreenWidth="Desktop" demandPopin="true"><Text text="{i18n>colComplexity}" tooltip="{i18n>formsComplexityTip}"/></Column>
                     <Column width="14rem"><Text text="{i18n>colMigration}"/></Column>
                   </columns>
                   <items>
@@ -94,6 +102,12 @@
                         <VBox>
                           <Text text="{path: 'view>ChangedOn', formatter: '.formatter.date'}"/>
                           <Text text="{view>ChangedBy}" class="boltMuted"/>
+                        </VBox>
+                        <VBox>
+                          <ObjectStatus text="{= ${view>Complexity} ? ${path: 'view>Complexity', formatter: '.formatter.complexityText'} : ${i18n>notCalculated} }"
+                                        state="{path: 'view>Complexity', formatter: '.formatter.complexityState'}"
+                                        tooltip="{view>ComplexityInfo}"/>
+                          <Text text="{i18n>changedSinceCalc}" visible="{= ${view>ComplexityStale} === true }" class="boltMuted"/>
                         </VBox>
                         <ObjectStatus text="{parts: ['view>MigState', 'view>LastSerialNo', 'view>LastStatus', 'view>LastRunNo'], formatter: '.formatter.formStateText'}"
                                       state="{path: 'view>MigState', formatter: '.formatter.formStateState'}"
@@ -237,7 +251,7 @@
                   <core:Icon src="sap-icon://it-system" class="boltCheckIcon" color="Positive"/>
                   <VBox>
                     <Text text="{i18n>chkSystem}" class="boltCheckLabel"/>
-                    <Text text="{app>/sys/SystemId} · {i18n>client} {app>/sys/Client}"/>
+                    <Text text="{= ${app>/sys/SystemId} + ' · ' + ${i18n>client} + ' ' + ${app>/sys/Client} + (${app>/isProd} ? ' · ' + ${i18n>prodTag} : '') }"/>
                   </VBox>
                 </HBox>
               </CustomListItem>

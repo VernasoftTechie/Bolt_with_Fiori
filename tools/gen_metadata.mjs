@@ -149,6 +149,7 @@ const tpool = {
     ['S', 'P_PREF1', 'First Smart Form prefix'],
     ['S', 'P_PREF2', 'Second Smart Form prefix'],
     ['S', 'CB_TEST', 'Test run (nothing saved)'],
+    ['S', 'CB_CPLX', 'Recalculate all complexity'],
   ],
   ZABR_BOLT_IMPORT: [
     ['R', '', 'Bolt - import migrations from GitHub'],

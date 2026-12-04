@@ -18,7 +18,7 @@ etag master LocalChanged
   field ( readonly : update ) SetupId;
   field ( readonly ) GhTokenSet, GhLogin, GhUserName, GhScopes, GhConnectedAt, GhRepo, GhBaseBranch, GhBranchPfx,
                      GhPrivate, GhCanPush, GhCheckRes, GhCheckMsg, GhCheckedAt, AiProvider, AiModel, AiBaseUrl,
-                     AiMaxTokens, AiKeySet, AiCheckRes, AiCheckMsg, AiCheckedAt, CreatedBy, CreatedAt, ChangedBy,
+                     AiMaxTokens, AiKeySet, AiCheckRes, AiCheckMsg, AiCheckedAt, ProdSystem, ProdConfBy, ProdConfAt, CreatedBy, CreatedAt, ChangedBy,
                      ChangedAt, LocalChanged;
 
   static action initialize result [1] $self;
@@ -31,6 +31,10 @@ etag master LocalChanged
   action testAi parameter ZAB_CDS_A_BOLT_AI_P result [1] $self;
   // Reset connections: removes the GitHub token and AI key, settings back to the installation defaults.
   action flushSetup parameter ZAB_CDS_A_BOLT_FLUSH_P result [1] $self;
+  // v2.5.0: an administrator confirms that Bolt now runs in the production system (and can undo it).
+  // In production the pre-activation code check is off: code is activated in the development system.
+  action confirmProduction result [1] $self;
+  action revokeProduction result [1] $self;
 
   validation checkSettings on save { create; update; }
 
@@ -69,6 +73,9 @@ etag master LocalChanged
     AiCheckedAt   = ai_checked_at;
     FormPrefixes  = form_prefixes;
     CountVolume   = count_volume;
+    ProdSystem    = prod_system;
+    ProdConfBy    = prod_conf_by;
+    ProdConfAt    = prod_conf_at;
     CreatedBy     = created_by;
     CreatedAt     = created_at;
     ChangedBy     = changed_by;

@@ -53,7 +53,7 @@ const T = {
       SetupId: S, CustomerName: S, AdminUsers: S, NotifyEmails: S, GhApiUrl: S, GhDest: S, SslId: S, GhTokenSet: B, GhLogin: S, GhUserName: S,
       GhScopes: S, GhConnectedAt: TS, GhRepo: S, GhBaseBranch: S, GhBranchPfx: S, GhPrivate: B, GhCanPush: B, GhCheckRes: S,
       GhCheckMsg: S, GhCheckedAt: TS, StatusFolder: S, LibFolder: S, AiProvider: S, AiModel: S, AiBaseUrl: S, AiDest: S,
-      AiMaxTokens: I, AiKeySet: B, AiCheckRes: S, AiCheckMsg: S, AiCheckedAt: TS, FormPrefixes: S, CountVolume: B, ...admin,
+      AiMaxTokens: I, AiKeySet: B, AiCheckRes: S, AiCheckMsg: S, AiCheckedAt: TS, FormPrefixes: S, CountVolume: B, ProdSystem: B, ProdConfBy: S, ProdConfAt: TS, ...admin,
     },
   },
   Library: {
@@ -63,7 +63,8 @@ const T = {
   SmartForm: {
     keys: ['FormName'],
     props: { FormName: S, Description: S, DevPackage: S, CreatedBy: S, CreatedOn: DT, ChangedBy: S, ChangedOn: DT, DriverProgs: S,
-      OutputTypes: S, MigState: S, Selectable: B, LastSerialNo: I, LastRunNo: I, LastStatus: S, LastMigUuid: G },
+      OutputTypes: S, MigState: S, Selectable: B, LastSerialNo: I, LastRunNo: I, LastStatus: S, LastMigUuid: G,
+      Complexity: S, ComplexityInfo: S, ComplexityStale: B },
   },
   StatusFile: {
     keys: ['MigUuid'],
@@ -77,7 +78,7 @@ const T = {
   SystemInfo: {
     keys: ['SystemId'],
     props: { SystemId: S, Client: S, HostName: S, UserName: S, CustomerName: S, SetupExists: B, IsAdmin: B, AdminsDefined: B,
-      GitHubReady: B, RepoReady: B, AiReady: B, Live: B, RepoUrl: S, IndexBuilt: B, AppVersion: S },
+      GitHubReady: B, RepoReady: B, AiReady: B, Live: B, RepoUrl: S, IndexBuilt: B, AppVersion: S, ProdSystem: B, ClientRole: S },
   },
 };
 const AI_P = { Provider: S, Model: S, BaseUrl: S, MaxTokens: I, ApiKey: S };
@@ -100,6 +101,8 @@ const ACTIONS = {
     connectGitHub: { params: { Token: S }, returns: 'self' },
     disconnectGitHub: { params: {}, returns: 'self' },
     flushSetup: { params: { ClearIdentity: S, ClearLibrary: S }, returns: 'self' },
+    confirmProduction: { params: {}, returns: 'self' },
+    revokeProduction: { params: {}, returns: 'self' },
     checkRepo: { params: REPO_P, returns: 'self' },
     createRepo: { params: REPO_P, returns: 'self' },
     saveRepo: { params: REPO_P, returns: 'self' },
@@ -152,7 +155,7 @@ const db = {
     GhCanPush: true, GhCheckRes: 'OK', GhCheckMsg: '✓ VernasoftTechie/Smartform-Adobe-Migration · private · default branch main · push access',
     GhCheckedAt: iso(ago(2)), StatusFolder: 'docs/legacy_grab', LibFolder: 'docs/global_data', AiProvider: 'anthropic', AiModel: 'claude-sonnet-5-5',
     AiBaseUrl: '', AiDest: '', AiMaxTokens: 4096, AiKeySet: true, AiCheckRes: 'OK', AiCheckMsg: 'Connection OK - Anthropic (claude-sonnet-5-5) responded.',
-    AiCheckedAt: iso(ago(2)), FormPrefixes: 'Z,Y', CountVolume: true, CreatedBy: 'BOLTADMIN', CreatedAt: iso(ago(400)), ChangedBy: 'BOLTADMIN',
+    AiCheckedAt: iso(ago(2)), FormPrefixes: 'Z,Y', CountVolume: true, ProdSystem: false, ProdConfBy: '', ProdConfAt: null, CreatedBy: 'BOLTADMIN', CreatedAt: iso(ago(400)), ChangedBy: 'BOLTADMIN',
     ChangedAt: iso(ago(1)), LocalChanged: iso(ago(1)),
   }],
   Library: [],
@@ -269,8 +272,20 @@ function smartForms() {
     }
     return { FormName, Description, DevPackage, CreatedBy: 'ABAP07', CreatedOn: '2015-03-25', ChangedBy: 'C.KKUMAR',
       ChangedOn: `2026-${String((i % 9) + 1).padStart(2, '0')}-15`, DriverProgs, OutputTypes, MigState, Selectable,
-      LastSerialNo: last ? last.SerialNo : 0, LastRunNo: last ? last.RunNo : 0, LastStatus: last ? (last.PushStatus !== 'PUSHED' ? 'draft' : last.MigStatus) : '', LastMigUuid: last ? last.MigUuid : null };
+      LastSerialNo: last ? last.SerialNo : 0, LastRunNo: last ? last.RunNo : 0, LastStatus: last ? (last.PushStatus !== 'PUSHED' ? 'draft' : last.MigStatus) : '', LastMigUuid: last ? last.MigUuid : null,
+      ...mockComplexity(FormName, i) };
   });
+}
+// v2.5.0: what ZABT_BOLT_FCPLX would hold after the daily job (ZABR_BOLT_DRIVER_INDEX).
+function mockComplexity(name, i) {
+  if (i === 3) return { Complexity: '', ComplexityInfo: '', ComplexityStale: false }; // not calculated yet (new form)
+  const n = [...name].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const w = 2 + (n % 7); const tb = n % 5; const c = n % 11; const lang = 1 + (n % 2); const code = n % 6; const par = 10 + (n % 25);
+  const score = (w >= 6 ? 2 : w >= 3 ? 1 : 0) + (tb >= 3 ? 2 : tb >= 1 ? 1 : 0) + (c >= 8 ? 2 : c >= 3 ? 1 : 0) + (lang >= 4 ? 2 : lang >= 2 ? 1 : 0)
+    + (code >= 4 ? 2 : code >= 1 ? 1 : 0) + (par >= 20 ? 2 : par >= 10 ? 1 : 0);
+  return { Complexity: score >= 6 ? 'high' : score >= 2 ? 'medium' : 'low',
+    ComplexityInfo: `${w} window(s), ${tb} table/loop section(s), ${c} condition(s), ${lang} language(s), ${code} embedded code node(s), ${par} interface parameter(s).`,
+    ComplexityStale: i === 5 };
 }
 function statusRow(m) {
   const s = db.sf[m.MigUuid];
@@ -286,7 +301,8 @@ function sysInfo() {
   const admins = (s.AdminUsers || '').toUpperCase().split(',').map((x) => x.trim()).filter(Boolean);
   return { SystemId: SYSID, Client: '100', HostName: 's4d-app01 (example)', UserName: ME, CustomerName: s.CustomerName, SetupExists: true,
     IsAdmin: !admins.length || admins.includes(ME), AdminsDefined: admins.length > 0, GitHubReady: github, RepoReady: repo, AiReady: ai,
-    Live: github && repo && ai, RepoUrl: s.GhRepo ? `https://github.com/${s.GhRepo}` : '', IndexBuilt: true, AppVersion: '2.4.1 (mock)' };
+    Live: github && repo && ai, RepoUrl: s.GhRepo ? `https://github.com/${s.GhRepo}` : '', IndexBuilt: true, AppVersion: '2.5.0 (mock)',
+    ProdSystem: !!s.ProdSystem, ClientRole: 'P' };
 }
 
 // --------------------------------------------------------------- helpers
@@ -434,6 +450,15 @@ async function runAction(set, keys, name, p, messages) {
         touch(s);
         messages.push(msg('All connections were reset: GitHub token and AI key removed, settings back to the installation defaults'
           + (identity ? ', client name and administrators cleared' : '') + (library ? ', library list cleared' : '') + '. Connect again on this page.'));
+        return one(s);
+      }
+      case 'confirmProduction':
+      case 'revokeProduction': {
+        const on = name === 'confirmProduction';
+        Object.assign(s, { ProdSystem: on, ProdConfBy: ME, ProdConfAt: iso(new Date()) });
+        touch(s);
+        messages.push(msg(on ? `Production confirmed for ${SYSID}: Check code is switched off - code is checked when it is activated in the development system.`
+          : `${SYSID} is no longer marked as the production system: Check code is available again.`));
         return one(s);
       }
       case 'disconnectGitHub':
@@ -660,6 +685,7 @@ async function runAction(set, keys, name, p, messages) {
     }
     case 'checkCode': {
       needPushed();
+      if (db.Setup[0].ProdSystem) fail(`Check code is off: ${SYSID} is confirmed as the production system (Setup page). The code is checked when it is activated in the development system.`);
       await wait(1200);
       const form = self.FormName;
       const failed = !!sf && ['client', 'operator'].includes(sf.waitingOn); // mock: a hand-off fails, the rest passes

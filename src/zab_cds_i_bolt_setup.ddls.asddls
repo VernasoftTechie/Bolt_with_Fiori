@@ -36,6 +36,9 @@ define root view entity ZAB_CDS_I_BOLT_SETUP
       ai_checked_at   as AiCheckedAt,
       form_prefixes   as FormPrefixes,
       count_volume    as CountVolume,
+      prod_system     as ProdSystem,
+      prod_conf_by    as ProdConfBy,
+      prod_conf_at    as ProdConfAt,
       @Semantics.user.createdBy: true
       created_by      as CreatedBy,
       @Semantics.systemDateTime.createdAt: true

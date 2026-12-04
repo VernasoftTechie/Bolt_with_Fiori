@@ -211,7 +211,7 @@
 
         <!-- ===== v2.4.0 Pre-activation code check ===== -->
         <Panel headerText="{i18n>codeCheck}" expandable="true" expanded="true" class="boltPanel sapUiSmallMarginTop"
-               visible="{= ${det>/mig/PushStatus} === 'PUSHED' &amp;&amp; !${det>/superseded} }">
+               visible="{= ${det>/mig/PushStatus} === 'PUSHED' &amp;&amp; !${det>/superseded} &amp;&amp; !${app>/isProd} }">
           <Text text="{i18n>codeCheckHint}" class="boltHint"/>
           <Button text="{i18n>codeCheckRun}" icon="sap-icon://syntax" type="Emphasized" press=".onCheckCode"
                   enabled="{= !${det>/codeBusy} }" class="sapUiTinyMarginTop"/>
