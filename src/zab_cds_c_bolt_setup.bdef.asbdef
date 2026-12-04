@@ -15,4 +15,6 @@ use etag
   use action saveAi;
   use action testAi;
   use action flushSetup;
+  use action confirmProduction;
+  use action revokeProduction;
 }

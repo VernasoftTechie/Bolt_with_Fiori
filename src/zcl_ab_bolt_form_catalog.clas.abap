@@ -22,6 +22,7 @@ CLASS zcl_ab_bolt_form_catalog DEFINITION
         created_on   TYPE d,
         changed_by   TYPE syuname,
         changed_on   TYPE d,
+        changed_at   TYPE t,
         driver_progs TYPE string,
         output_types TYPE string,
       END OF ty_form,
@@ -165,6 +166,7 @@ CLASS zcl_ab_bolt_form_catalog IMPLEMENTATION.
         formname TYPE tdsfname,
         lastuser TYPE syuname,
         lastdate TYPE d,
+        lasttime TYPE t,
       END OF ty_adm,
       BEGIN OF ty_txt,
         formname TYPE tdsfname,
@@ -177,7 +179,7 @@ CLASS zcl_ab_bolt_form_catalog IMPLEMENTATION.
     DATA lv_where  TYPE string.
     TRY.
         lv_tab    = `STXFADM`.
-        lv_fields = `FORMNAME, LASTUSER, LASTDATE`.
+        lv_fields = `FORMNAME, LASTUSER, LASTDATE, LASTTIME`.
         " Select list in the order of TY_ADM's components (no INTO CORRESPONDING).
         SELECT (lv_fields) FROM (lv_tab) INTO TABLE @lt_adm.
       CATCH cx_root ##CATCH_ALL.
@@ -206,6 +208,7 @@ CLASS zcl_ab_bolt_form_catalog IMPLEMENTATION.
       IF sy-subrc = 0.
         ls_form-changed_by = ls_adm-lastuser.
         ls_form-changed_on = ls_adm-lastdate.
+        ls_form-changed_at = ls_adm-lasttime.
       ENDIF.
       READ TABLE lt_txt INTO DATA(ls_txt) WITH TABLE KEY formname = ls_form-form_name.
       IF sy-subrc = 0.

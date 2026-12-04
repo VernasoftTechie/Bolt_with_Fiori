@@ -12,7 +12,7 @@ CLASS zcl_ab_bolt_q_sysinfo DEFINITION
   PUBLIC SECTION.
     INTERFACES if_rap_query_provider.
 
-    CONSTANTS gc_version TYPE c LENGTH 20 VALUE '2.4.1'.
+    CONSTANTS gc_version TYPE c LENGTH 20 VALUE '2.5.0'.
 
   PROTECTED SECTION.
   PRIVATE SECTION.
@@ -48,7 +48,9 @@ CLASS zcl_ab_bolt_q_sysinfo IMPLEMENTATION.
                     repourl       = COND #( WHEN ls_setup-gh_repo IS NOT INITIAL
                                             THEN |https://github.com/{ zcl_ab_bolt_github=>parse_repo( ls_setup-gh_repo )-full_name }| )
                     indexbuilt    = xsdbool( lv_index > 0 )
-                    appversion    = gc_version ) TO lt_rows.
+                    appversion    = gc_version
+                    prodsystem    = xsdbool( ls_setup-prod_system = abap_true )
+                    clientrole    = zcl_ab_bolt_config=>client_role( ) ) TO lt_rows.
 
     " RAP terminates when a query option the request contains is not read by the
     " provider - the UI5 model always sends $skip/$top (and may send $orderby).

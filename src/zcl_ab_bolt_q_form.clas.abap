@@ -5,8 +5,10 @@
 "!   ACTIVE    in migration (not stopped/completed)  -> not selectable
 "!   STOPPED   stopped                               -> selectable (re-process)
 "!   COMPLETED status completed                      -> not selectable
+"! Complexity (v2.5.0) comes from ZABT_BOLT_FCPLX, kept by the daily job
+"! ZABR_BOLT_DRIVER_INDEX - nothing is exported while the user waits.
 "! Supports $search (name / description / package), $filter on FormName,
-"! MigState and Selectable, $orderby, $top/$skip and $count.
+"! MigState, Selectable and Complexity, $orderby, $top/$skip and $count.
 CLASS zcl_ab_bolt_q_form DEFINITION
   PUBLIC
   FINAL
@@ -66,6 +68,8 @@ CLASS zcl_ab_bolt_q_form IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
+    DATA(lt_cplx) = zcl_ab_bolt_complexity=>read_all( ).
+
     LOOP AT lt_forms INTO DATA(ls_form).
       DATA(ls_row) = VALUE zab_cds_ce_bolt_form(
         formname    = ls_form-form_name
@@ -97,8 +101,14 @@ CLASS zcl_ab_bolt_q_form IMPLEMENTATION.
           ls_row-selectable = abap_false.
         ENDIF.
       ENDIF.
+      READ TABLE lt_cplx INTO DATA(ls_cplx) WITH TABLE KEY form_name = ls_form-form_name.
+      IF sy-subrc = 0.
+        ls_row-complexity      = ls_cplx-complexity.
+        ls_row-complexityinfo  = ls_cplx-complexity_info.
+        ls_row-complexitystale = xsdbool( zcl_ab_bolt_complexity=>is_current( is_row = ls_cplx is_form = ls_form ) = abap_false ).
+      ENDIF.
       APPEND ls_row TO rt_rows.
-      CLEAR ls_last.
+      CLEAR: ls_last, ls_cplx.
     ENDLOOP.
   ENDMETHOD.
 
@@ -107,6 +117,7 @@ CLASS zcl_ab_bolt_q_form IMPLEMENTATION.
     DATA lr_name  TYPE RANGE OF zab_cds_ce_bolt_form-formname.
     DATA lr_state TYPE RANGE OF zab_cds_ce_bolt_form-migstate.
     DATA lr_sel   TYPE RANGE OF zab_cds_ce_bolt_form-selectable.
+    DATA lr_cplx  TYPE RANGE OF zab_cds_ce_bolt_form-complexity.
 
     DATA(lt_all) = build( ).
 
@@ -130,6 +141,9 @@ CLASS zcl_ab_bolt_q_form IMPLEMENTATION.
             WHEN `SELECTABLE`.
               lr_sel = CORRESPONDING #( ls_range-range ).
               DELETE lt_all WHERE selectable NOT IN lr_sel.
+            WHEN `COMPLEXITY`.
+              lr_cplx = CORRESPONDING #( ls_range-range ).
+              DELETE lt_all WHERE complexity NOT IN lr_cplx.
           ENDCASE.
         ENDLOOP.
       CATCH cx_rap_query_filter_no_range.

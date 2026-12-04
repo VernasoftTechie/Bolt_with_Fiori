@@ -201,6 +201,31 @@ sap.ui.define([
       }, "view", "/cfgBusy");
     },
 
+    // ---- v2.5.0 System role: production confirmation ----
+
+    onConfirmProduction: function () {
+      this._setProduction("confirmProduction", this.i18n("prodConfirmText", [this.appModel().getProperty("/sys/SystemId") || ""]));
+    },
+
+    onRevokeProduction: function () {
+      this._setProduction("revokeProduction", this.i18n("prodRevokeText", [this.appModel().getProperty("/sys/SystemId") || ""]));
+    },
+
+    _setProduction: function (sAction, sText) {
+      var that = this;
+      MessageBox.confirm(sText, {
+        title: this.i18n(sAction === "confirmProduction" ? "prodConfirm" : "prodRevoke"),
+        onClose: async function (sChoice) {
+          if (sChoice !== MessageBox.Action.OK) { return; }
+          await that.withBusy(async function () {
+            await that.service().action(that._setupPath(), sAction, {});
+            that.showMessages();
+            await that._afterSetup();
+          }, "view", "/cfgBusy");
+        }
+      });
+    },
+
     onDisconnectGitHub: function () {
       var that = this;
       MessageBox.confirm(this.i18n("disconnectConfirm"), {

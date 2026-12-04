@@ -138,6 +138,16 @@ CLASS zcl_ab_bolt_config DEFINITION
     CLASS-METHODS now
       RETURNING VALUE(rv_ts) TYPE timestampl.
 
+    "! v2.5.0: an administrator confirmed on the Setup page that Bolt runs in the
+    "! production system (code is then activated elsewhere: no code check here).
+    CLASS-METHODS is_production
+      RETURNING VALUE(rv_prod) TYPE abap_bool.
+
+    "! Role of the logon client in SCC4 (T000-CCCATEGORY): P production, T test,
+    "! C customizing, D demo, E training, S SAP reference.
+    CLASS-METHODS client_role
+      RETURNING VALUE(rv_role) TYPE t000-cccategory.
+
     "! Current UTC time as 2026-11-18T10:42:00.123Z (same as JavaScript toISOString).
     CLASS-METHODS iso_now
       RETURNING VALUE(rv_iso) TYPE string.
@@ -285,6 +295,17 @@ CLASS zcl_ab_bolt_config IMPLEMENTATION.
 
   METHOD now.
     GET TIME STAMP FIELD rv_ts.
+  ENDMETHOD.
+
+
+  METHOD is_production.
+    DATA(ls_setup) = get_setup( ).
+    rv_prod = xsdbool( ls_setup-prod_system = abap_true ).
+  ENDMETHOD.
+
+
+  METHOD client_role.
+    SELECT SINGLE cccategory FROM t000 WHERE mandt = @sy-mandt INTO @rv_role.
   ENDMETHOD.
 
 

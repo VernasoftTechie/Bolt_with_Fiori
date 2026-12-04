@@ -65,6 +65,12 @@ CLASS lhc_setup DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS flushsetup FOR MODIFY
       IMPORTING keys FOR ACTION Setup~flushSetup RESULT result.
 
+    METHODS confirmproduction FOR MODIFY
+      IMPORTING keys FOR ACTION Setup~confirmProduction RESULT result.
+
+    METHODS revokeproduction FOR MODIFY
+      IMPORTING keys FOR ACTION Setup~revokeProduction RESULT result.
+
     METHODS checksettings FOR VALIDATE ON SAVE
       IMPORTING keys FOR Setup~checkSettings.
 
@@ -132,7 +138,9 @@ CLASS lhc_setup IMPLEMENTATION.
                       %action-saveRepo          = lv_admin
                       %action-saveAi            = lv_admin
                       %action-testAi            = lv_admin
-                      %action-flushSetup        = lv_admin ).
+                      %action-flushSetup        = lv_admin
+                      %action-confirmProduction = lv_admin
+                      %action-revokeProduction  = lv_admin ).
   ENDMETHOD.
 
 
@@ -163,7 +171,8 @@ CLASS lhc_setup IMPLEMENTATION.
                       ai_max_tokens = is_setup-AiMaxTokens
                       ai_key_set    = is_setup-AiKeySet
                       form_prefixes = is_setup-FormPrefixes
-                      count_volume  = is_setup-CountVolume ).
+                      count_volume  = is_setup-CountVolume
+                      prod_system   = is_setup-ProdSystem ).
   ENDMETHOD.
 
 
@@ -629,6 +638,64 @@ CLASS lhc_setup IMPLEMENTATION.
                       |{ COND string( WHEN lv_library = abap_true THEN `, library list cleared` ) }. Connect again on this page.|.
       APPEND VALUE #( %tky = ls_setup-%tky
                       %msg = msg( iv_severity = if_abap_behv_message=>severity-success iv_text = lv_text ) ) TO reported-setup.
+    ENDLOOP.
+
+    READ ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
+      ENTITY Setup ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_after).
+    result = VALUE #( FOR ls_after IN lt_after ( %tky = ls_after-%tky %param = CORRESPONDING #( ls_after ) ) ).
+  ENDMETHOD.
+
+
+  METHOD confirmproduction.
+    " v2.5.0: Bolt has been moved to the production system. Code is pulled and
+    " activated in the development system, so the pre-activation code check is off.
+    READ ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
+      ENTITY Setup ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_setup).
+
+    DATA(lv_now) = zcl_ab_bolt_config=>now( ).
+    LOOP AT lt_setup INTO DATA(ls_setup).
+      MODIFY ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
+        ENTITY Setup
+          UPDATE FIELDS ( ProdSystem ProdConfBy ProdConfAt )
+          WITH VALUE #( ( %tky       = ls_setup-%tky
+                          ProdSystem = abap_true
+                          ProdConfBy = sy-uname
+                          ProdConfAt = lv_now ) ).
+      APPEND VALUE #( %tky = ls_setup-%tky
+                      %msg = msg( iv_severity = if_abap_behv_message=>severity-success
+                                  iv_text     = |Production confirmed for { sy-sysid }: Check code is switched off - | &&
+                                                |code is checked when it is activated in the development system.| ) )
+        TO reported-setup.
+    ENDLOOP.
+
+    READ ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
+      ENTITY Setup ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_after).
+    result = VALUE #( FOR ls_after IN lt_after ( %tky = ls_after-%tky %param = CORRESPONDING #( ls_after ) ) ).
+  ENDMETHOD.
+
+
+  METHOD revokeproduction.
+    READ ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
+      ENTITY Setup ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_setup).
+
+    DATA(lv_now) = zcl_ab_bolt_config=>now( ).
+    LOOP AT lt_setup INTO DATA(ls_setup).
+      " Who switched it back and when stay visible on the Setup page.
+      MODIFY ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE
+        ENTITY Setup
+          UPDATE FIELDS ( ProdSystem ProdConfBy ProdConfAt )
+          WITH VALUE #( ( %tky       = ls_setup-%tky
+                          ProdSystem = abap_false
+                          ProdConfBy = sy-uname
+                          ProdConfAt = lv_now ) ).
+      APPEND VALUE #( %tky = ls_setup-%tky
+                      %msg = msg( iv_severity = if_abap_behv_message=>severity-success
+                                  iv_text     = |{ sy-sysid } is no longer marked as the production system: Check code is available again.| ) )
+        TO reported-setup.
     ENDLOOP.
 
     READ ENTITIES OF zab_cds_i_bolt_setup IN LOCAL MODE

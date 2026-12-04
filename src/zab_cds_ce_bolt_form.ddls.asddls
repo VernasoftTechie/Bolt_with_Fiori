@@ -7,6 +7,7 @@
 // re-process run), COMPLETED (delivered - cannot be selected again).
 // Read-only, served by the query class. Supports $filter on MigState and
 // Selectable, $search on name/description/package, $orderby, paging, $count.
+// Complexity (v2.5.0) is read from ZABT_BOLT_FCPLX (daily job), never calculated here.
 
 define custom entity ZAB_CDS_CE_BOLT_FORM
 {
@@ -40,4 +41,10 @@ define custom entity ZAB_CDS_CE_BOLT_FORM
       LastStatus   : abap.char( 30 );
       @EndUserText.label: 'Migration'
       LastMigUuid  : sysuuid_x16;
+      @EndUserText.label: 'Complexity'
+      Complexity      : abap.char( 10 );
+      @EndUserText.label: 'Complexity detail'
+      ComplexityInfo  : abap.char( 255 );
+      @EndUserText.label: 'Changed since calculated'
+      ComplexityStale : abap_boolean;
 }

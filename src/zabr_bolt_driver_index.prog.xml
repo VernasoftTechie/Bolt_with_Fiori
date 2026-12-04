@@ -34,6 +34,12 @@
      <ENTRY>Test run (nothing saved)</ENTRY>
      <LENGTH>30</LENGTH>
     </item>
+    <item>
+     <ID>S</ID>
+     <KEY>CB_CPLX</KEY>
+     <ENTRY>Recalculate all complexity</ENTRY>
+     <LENGTH>30</LENGTH>
+    </item>
    </TPOOL>
   </asx:values>
  </asx:abap>

@@ -187,6 +187,20 @@ sap.ui.define([], function () {
       return { low: "Success", medium: "Warning", high: "Error" }[s] || "None";
     },
 
+    /** SCC4 client role (T000-CCCATEGORY). */
+    clientRoleText: function (s) {
+      var m = { P: "Production", T: "Test", C: "Customizing", D: "Demo", E: "Training", S: "SAP reference" };
+      return s ? (m[s] || s) + " (SCC4)" : "-";
+    },
+
+    /** Who confirmed / switched back the production role, and when. */
+    prodChangedText: function (sBy, sAt, bProd) {
+      if (!sBy) { return ""; }
+      var d = sAt ? new Date(sAt) : null;
+      var sWhen = d && !isNaN(d) ? d.toLocaleString() : "";
+      return (bProd ? "Confirmed by " : "Switched back by ") + sBy + (sWhen ? " on " + sWhen : "");
+    },
+
     complexityText: function (s) {
       return s ? s.charAt(0).toUpperCase() + s.slice(1) : "";
     },
