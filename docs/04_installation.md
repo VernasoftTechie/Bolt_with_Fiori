@@ -123,9 +123,14 @@ name is independent of them.)
 |---|---|---|
 | `Z_BOLT_USER` (name per your convention) | everybody who uses the app | Launchpad catalog/space with the Bolt tile (part C); **S_SERVICE** for the OData V4 service group `ZAB_UI_BOLT_O4` (add it on the role's *Menu* tab: *Authorization Default* → *TADIR Service* → `IWSG`/`G4BA`, or with the Fiori launchpad's role wizard) |
 | Bolt administrator | 1–2 people | the same role; their SAP user IDs are entered in the app under *Setup → Administrators* (this replaces the web app's admin password) |
+| Bolt administrator / Basis | technical programs | **S_TCODE** `ZABBOLT`, `ZABBOLTSYNC`, `ZABBOLTDRVIX`, `ZABBOLTIMPORT`, `ZABBOLTTEST` (and `SM37`, `STVARV`, `SOST`, `STRUST` as needed); **S_BTCH_NAM** to schedule a job under another user. The app's *Open technical programs* link needs SICF service `/sap/bc/gui/sap/its/webgui` active |
 | Basis only | — | **S_TABU_NAM** for table `ZABT_BOLT_SECRT` (stored GitHub token / AI key) — give it to nobody else |
 
-### A7. Background jobs (SM36)
+### A7. Background jobs (SM36, or from transaction ZABBOLT)
+
+Easiest: transaction **`ZABBOLT`** → entry 1 (then 2) → tick *Schedule as background job* → Execute. It
+creates exactly the jobs below with the default selection and shows their last and next run. Or by hand in
+SM36:
 
 | Job name (DIL) | Program | Variant | Frequency |
 |---|---|---|---|
@@ -133,7 +138,7 @@ name is independent of them.)
 | `Z_AB_DA_BOLT_DRIVER_INDEX` | `ZABR_BOLT_DRIVER_INDEX` | *Test run* not ticked | **daily**, at night |
 
 **Once, not a job:** if migrations were started before Bolt (web app, another system), an administrator runs
-`ZABR_BOLT_IMPORT` in SE38 — first with *Test run*, then without (operator guide, section 3).
+`ZABBOLTIMPORT` (`ZABR_BOLT_IMPORT`) — first with *Test run*, then without (operator guide, section 3).
 
 The sync job retries any form whose transfer to GitHub failed, and reads the status of every open
 migration from GitHub, so the Migration tab and the history table are current even when nobody has

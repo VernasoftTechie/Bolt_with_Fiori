@@ -309,6 +309,9 @@
             </List>
             <Button text="{i18n>openSetup}" icon="sap-icon://action-settings" press=".onOpenSetup" width="100%"
                     type="{= ${app>/ready/all} ? 'Default' : 'Emphasized' }" class="sapUiSmallMarginTop"/>
+            <!-- v2.6.0: all technical programs of Bolt in one transaction (SAP GUI for HTML, new tab) -->
+            <Button text="{i18n>techOpen}" icon="sap-icon://source-code" press=".onOpenTechPrograms" width="100%"
+                    tooltip="{i18n>techTooltip}" visible="{app>/isAdmin}" class="sapUiTinyMarginTop"/>
           </VBox>
 
           <VBox class="boltSideCard">
