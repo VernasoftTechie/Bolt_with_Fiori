@@ -9,8 +9,11 @@
 "!   - one ZABT_BOLT_MIG row (serial, form, branch, status, dates, complexity),
 "!     one ZABT_BOLT_HIST row per status-file entry plus an IMPORTED row, and
 "!     one ZABT_BOLT_FILE row per reference file are written.
+"! Complexity: from the Queued entry (Bolt tickets); web-app tickets have none
+"! there, so it is calculated from the Smart Form of this system (v2.4.1).
 "! Nothing is written to GitHub. Rows already in Bolt (same branch, or same
-"! form and run) are never touched. The serial number written by Bolt into the
+"! form and run) are never touched - except that a missing complexity is
+"! added (v2.4.1: the web-app tickets imported with v2.3.x). The serial number written by Bolt into the
 "! Queued entry is kept when it is free here, otherwise the next free one is
 "! given. Afterwards ZABR_BOLT_SYNC keeps the imported migrations current.
 "! Direct table writes (not EML): the import must keep the original creation
@@ -62,6 +65,8 @@ CLASS zcl_ab_bolt_import DEFINITION
         imported  TYPE string VALUE `Imported`,
         to_import TYPE string VALUE `To import (test run)`,
         skipped   TYPE string VALUE `Skipped`,
+        cplx_add  TYPE string VALUE `Complexity added`,
+        cplx_test TYPE string VALUE `Complexity to add (test run)`,
         failed    TYPE string VALUE `Failed`,
       END OF gc_result.
 
@@ -140,6 +145,7 @@ CLASS zcl_ab_bolt_import DEFINITION
         form_name   TYPE zabt_bolt_mig-form_name,
         run_no      TYPE zabt_bolt_mig-run_no,
         branch_name TYPE zabt_bolt_mig-branch_name,
+        complexity  TYPE zabt_bolt_mig-complexity,
       END OF ty_known,
       ty_t_known TYPE STANDARD TABLE OF ty_known WITH EMPTY KEY.
 
@@ -228,7 +234,7 @@ CLASS zcl_ab_bolt_import IMPLEMENTATION.
     ENDIF.
 
     TRY.
-        SELECT mig_uuid, serial_no, form_name, run_no, branch_name FROM zabt_bolt_mig
+        SELECT mig_uuid, serial_no, form_name, run_no, branch_name, complexity FROM zabt_bolt_mig
           ORDER BY serial_no
           INTO TABLE @gt_known.
 
@@ -281,6 +287,24 @@ CLASS zcl_ab_bolt_import IMPLEMENTATION.
           COMMIT WORK AND WAIT.
         ENDIF.
 
+        " Missing complexity of migrations already in Bolt (v2.4.1). Only the two
+        " fields are set, so nothing else of a row the sync job may be updating is overwritten.
+        DATA(lv_cplx_now) = zcl_ab_bolt_config=>now( ).
+        LOOP AT lt_import ASSIGNING FIELD-SYMBOL(<lfs_cplx>) WHERE log-result = gc_result-cplx_add.
+          IF gv_test = abap_true.
+            <lfs_cplx>-log-result = gc_result-cplx_test.
+            CONTINUE.
+          ENDIF.
+          UPDATE zabt_bolt_mig SET complexity      = @<lfs_cplx>-mig-complexity,
+                                   complexity_info = @<lfs_cplx>-mig-complexity_info,
+                                   local_changed   = @lv_cplx_now
+            WHERE mig_uuid = @<lfs_cplx>-mig-mig_uuid
+              AND complexity = @space.
+        ENDLOOP.
+        IF gv_test = abap_false AND line_exists( lt_import[ log-result = gc_result-cplx_add ] ).
+          COMMIT WORK AND WAIT.
+        ENDIF.
+
       CLEANUP.
         IF gv_test = abap_false.
           unlock( ).
@@ -306,6 +330,18 @@ CLASS zcl_ab_bolt_import IMPLEMENTATION.
       rs_import-log-form_name = condense( CONV string( ls_known-form_name ) ).
       rs_import-log-serial_no = ls_known-serial_no.
       skip( EXPORTING iv_text = |Already in Bolt (serial no. { ls_known-serial_no }).| CHANGING cs_import = rs_import ).
+      " v2.4.1: a migration imported without complexity gets it from the Smart Form here.
+      IF ls_known-complexity IS INITIAL.
+        DATA(ls_known_signal) = zcl_ab_bolt_form_export=>complexity_of_form( rs_import-log-form_name ).
+        IF ls_known_signal-ok = abap_true.
+          rs_import-mig-mig_uuid        = ls_known-mig_uuid.
+          rs_import-mig-complexity      = ls_known_signal-level.
+          rs_import-mig-complexity_info = cut( ls_known_signal-headline ).
+          rs_import-log-result = gc_result-cplx_add.
+          rs_import-log-text   = |Already in Bolt (serial no. { ls_known-serial_no }); complexity { to_upper( ls_known_signal-level ) } | &&
+                                 |from the Smart Form on { sy-sysid }: { ls_known_signal-headline }|.
+        ENDIF.
+      ENDIF.
       RETURN.
     ENDIF.
 
@@ -364,6 +400,14 @@ CLASS zcl_ab_bolt_import IMPLEMENTATION.
 
     " 5. The rows.
     DATA(ls_queued) = read_queued( ls_read-entries ).
+    " Web-app tickets have no complexity line in the Queued entry (v2.4.1).
+    IF ls_queued-complexity IS INITIAL AND ls_form IS NOT INITIAL.
+      DATA(ls_signal) = zcl_ab_bolt_form_export=>complexity_of_form( lv_form ).
+      IF ls_signal-ok = abap_true.
+        ls_queued-complexity      = ls_signal-level.
+        ls_queued-complexity_info = ls_signal-headline.
+      ENDIF.
+    ENDIF.
     rs_import-serial    = ls_queued-serial_no.
     rs_import-queued_at = COND #( WHEN ls_read-entries IS NOT INITIAL THEN iso_to_ts( ls_read-entries[ 1 ]-at ) ).
     DATA(lv_now) = zcl_ab_bolt_config=>now( ).
