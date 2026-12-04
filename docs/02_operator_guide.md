@@ -87,6 +87,13 @@ Bolt Console web app, or committed from another SAP system.
   where it was. To start over instead, select the form again on the Smart Forms tab.
 - **Legacy documents** — add more reference files, or take files off the list (the branch keeps
   them), then **Save changes**.
+- **Code check** (v2.4.0) — before you pull and activate, **Check code** runs the ABAP syntax check
+  in this system on the branch: the form interface (`src/*.sfpi.xml`: types, parameters, global data,
+  initialization, form routines, declared input/output fields) and the driver change
+  (`docs/driver_change/*.abap`, checked inside its program; a warning if the program here differs from
+  the one the change was made from). Nothing is pulled or changed in SAP. An error is written to the
+  status file as a concern and the migration waits on the engineer — do not activate until the check
+  passes. It stops at the first error of each object: run it again after each fix.
 - **Status history** — every event with date, user and status, kept in SAP.
 - **AI summary** — a plain-language summary of the form from its legacy grab.
 

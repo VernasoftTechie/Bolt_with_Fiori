@@ -83,6 +83,8 @@ CLASS zcl_ab_bolt_config DEFINITION
         docs_removed TYPE zabt_bolt_hist-hist_event VALUE 'DOCS_REMOVED',
         reprocessed  TYPE zabt_bolt_hist-hist_event VALUE 'REPROCESSED',
         imported     TYPE zabt_bolt_hist-hist_event VALUE 'IMPORTED',
+        code_ok      TYPE zabt_bolt_hist-hist_event VALUE 'CODE_OK',
+        code_failed  TYPE zabt_bolt_hist-hist_event VALUE 'CODE_FAILED',
       END OF gc_event.
 
     CONSTANTS:

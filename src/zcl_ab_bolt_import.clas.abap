@@ -681,6 +681,9 @@ CLASS zcl_ab_bolt_import IMPLEMENTATION.
                                                      status = zcl_ab_bolt_config=>gc_status-open_for_concerns waiting_on = `engineer` )
       WHEN `Concern raised`            THEN VALUE #( event = zcl_ab_bolt_config=>gc_event-concern actor = zcl_ab_bolt_config=>gc_actor-client
                                                      status = zcl_ab_bolt_config=>gc_status-open_for_concerns waiting_on = `engineer` )
+      WHEN `Code check failed`         THEN VALUE #( event = zcl_ab_bolt_config=>gc_event-code_failed actor = zcl_ab_bolt_config=>gc_actor-client
+                                                     status = zcl_ab_bolt_config=>gc_status-open_for_concerns waiting_on = `engineer` )
+      WHEN `Code check passed`         THEN VALUE #( event = zcl_ab_bolt_config=>gc_event-code_ok actor = zcl_ab_bolt_config=>gc_actor-client )
       WHEN `Stop requested`            THEN VALUE #( event = zcl_ab_bolt_config=>gc_event-stopped actor = zcl_ab_bolt_config=>gc_actor-client stop = 1 )
       WHEN `Resumed`                   THEN VALUE #( event = zcl_ab_bolt_config=>gc_event-resumed actor = zcl_ab_bolt_config=>gc_actor-client stop = 2 )
       ELSE                                  VALUE #( event = zcl_ab_bolt_config=>gc_event-status actor = zcl_ab_bolt_config=>gc_actor-engineer ) ).

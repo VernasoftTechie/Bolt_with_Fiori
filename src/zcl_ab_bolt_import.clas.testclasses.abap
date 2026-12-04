@@ -67,6 +67,10 @@ CLASS ltcl_import IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals( act = ls_event-event exp = zcl_ab_bolt_config=>gc_event-concern ).
     cl_abap_unit_assert=>assert_equals( act = ls_event-status exp = zcl_ab_bolt_config=>gc_status-open_for_concerns ).
 
+    ls_event = zcl_ab_bolt_import=>event_of_heading( `Code check failed` ).
+    cl_abap_unit_assert=>assert_equals( act = ls_event-event exp = zcl_ab_bolt_config=>gc_event-code_failed ).
+    cl_abap_unit_assert=>assert_equals( act = ls_event-actor exp = zcl_ab_bolt_config=>gc_actor-client ).
+
     cl_abap_unit_assert=>assert_equals( act = zcl_ab_bolt_import=>event_of_heading( `Stop requested` )-stop exp = 1 ).
     cl_abap_unit_assert=>assert_equals( act = zcl_ab_bolt_import=>event_of_heading( `Resumed` )-stop exp = 2 ).
     cl_abap_unit_assert=>assert_equals( act = zcl_ab_bolt_import=>event_of_heading( `Queued` )-event

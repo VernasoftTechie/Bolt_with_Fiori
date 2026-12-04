@@ -146,6 +146,15 @@ CLASS zcl_ab_bolt_mig_svc DEFINITION
       RETURNING VALUE(rs_action) TYPE ty_action
       RAISING   zcx_ab_bolt.
 
+    "! v2.4.0: posts the result of the pre-activation code check as a client entry.
+    "! Errors hand the migration back to the engineer like a reported problem
+    "! (open for concerns, waiting on engineer); a pass changes nothing else.
+    CLASS-METHODS post_code_check
+      IMPORTING is_mig         TYPE ty_mig
+                is_result      TYPE zcl_ab_bolt_code_check=>ty_result
+      RETURNING VALUE(rs_read) TYPE ty_read
+      RAISING   zcx_ab_bolt.
+
     CLASS-METHODS ai_summary
       IMPORTING is_mig         TYPE ty_mig
       RETURNING VALUE(rv_text) TYPE string
@@ -577,6 +586,21 @@ CLASS zcl_ab_bolt_mig_svc IMPLEMENTATION.
                               WHEN lv_note IS NOT INITIAL THEN |Client requested a stop: { lv_note }|
                               ELSE `Client requested a stop. No further migration activity should proceed until resumed.` )
       is_change     = VALUE #( stop = iv_stop set_stop = abap_true ) ).
+  ENDMETHOD.
+
+
+  METHOD post_code_check.
+    DATA ls_change TYPE zcl_ab_bolt_status_file=>ty_change.
+
+    IF is_result-errors > 0.
+      ls_change = VALUE #( status     = `open_for_concerns` set_status     = abap_true
+                           waiting_on = `engineer`          set_waiting_on = abap_true
+                           note       = ``                  set_note       = abap_true ).
+    ENDIF.
+    rs_read = update_status( is_mig        = is_mig
+                             iv_heading    = zcl_ab_bolt_code_check=>heading( is_result )
+                             iv_entry_text = zcl_ab_bolt_code_check=>report( is_result )
+                             is_change     = ls_change ).
   ENDMETHOD.
 
 
