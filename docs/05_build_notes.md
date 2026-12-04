@@ -71,6 +71,9 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     Rules mirrored and run against all 15 branches of the Dangote repository before writing the ABAP:
     11 to import, `ctxtest` skipped (copied status file), 3 without a status file skipped. Test: run
     with *Test run*, compare the list; unit tests `ZCL_AB_BOLT_IMPORT` (ABAP Unit).
+    **Verified in SAP 2026-12-04 (v2.3.1):** activated after one fix (B22), test run then real run under
+    the development user (no administrator check since v2.3.1): **6 migrations imported** — the web-app
+    tickets; the Bolt-era tickets were already in Bolt.
 
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 
