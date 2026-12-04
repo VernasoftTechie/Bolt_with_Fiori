@@ -63,7 +63,7 @@ The same help is in the app: `app/bolt-fiori/webapp/help/help.html`. Keep the tw
 
 Brings every migration that is on GitHub but not in this system's Bolt into the list: tickets of the
 Bolt Console web app, or committed from another SAP system.
-- SE38 → `ZABR_BOLT_IMPORT`. Any user ID may run it (no Bolt administrator needed) — e.g. the
+- Transaction `ZABBOLTIMPORT` (or `ZABBOLT` → 3; SE38 → `ZABR_BOLT_IMPORT` works as well). Any user ID may run it (no Bolt administrator needed) — e.g. the
   development user that pulls Bolt with abapGit.
 - Selection: *Test run* (default on), *Also forms not on this system*, *Initiator: Fiori user ID*
   (default: you — **enter the Fiori user**: it becomes the initiator of every migration whose Queued
@@ -130,6 +130,29 @@ connections. Two confirmations; removes the GitHub token and AI key (`ZABT_BOLT_
 every connection and advanced setting back to the installation defaults (`ZABT_BOLT_SETUP`);
 optionally also the client name / administrators and the library list (`ZABT_BOLT_LIB`).
 Migrations, history, drafts and the driver index are never removed.
+
+**Technical programs — transaction `ZABBOLT` (v2.6.0).** Every technical program of Bolt in one
+transaction, for administrators and Basis. **Open technical programs (ZABBOLT)** — in the Setup panel on the
+start page and on the Setup page, administrators only — opens it in SAP GUI for HTML in a new browser tab
+(same client); in SAP GUI enter `ZABBOLT`. abapGit is deliberately not part of it. The screen describes
+every entry; choose one and press Execute (F8):
+
+| # | Entry | Program | When |
+|---|---|---|---|
+| 1 | `ZABBOLTSYNC` — read statuses, send drafts | `ZABR_BOLT_SYNC` | job `Z_AB_HR_BOLT_SYNC` every 15 minutes |
+| 2 | `ZABBOLTDRVIX` — driver index and complexity | `ZABR_BOLT_DRIVER_INDEX` | once after installation, then job `Z_AB_DA_BOLT_DRIVER_INDEX` daily |
+| 3 | `ZABBOLTIMPORT` — import migrations from GitHub | `ZABR_BOLT_IMPORT` | on request (chapter 3) |
+| 4 | `ZABBOLTTEST` — backend self-test | `ZABR_BOLT_SELFTEST` | after installation / upgrade, or when sending fails |
+| 5 | Bolt tables, display only | — | the secrets table is never shown; settings are changed on the Setup page |
+| 6–9 | `SM37`, `STVARV`, `SOST`, `STRUST` | — | jobs, switches, e-mails, certificates |
+
+- For 1 and 2 the screen shows the last background run of the past 7 days (finished / *CANCELLED*) and the
+  next scheduled one, or *NOT SCHEDULED*. Tick **Schedule as background job** (and *Job runs under user*)
+  to create the job from here with the program's default selection — every 15 minutes from now, or daily at
+  02:00 from tomorrow. It asks once more and never creates a second job while one is scheduled.
+- Without the tick the program's own selection screen opens (F9 there = once in background).
+- Every program starts through its own transaction with the authorization check: the role (`S_TCODE`)
+  decides who may run what; scheduling under another user needs `S_BTCH_NAM`.
 
 **Vernasoft e-mail addresses** (Setup page, next to Administrators; v2.2.0): the migration team's
 addresses, comma separated. See chapter 6.

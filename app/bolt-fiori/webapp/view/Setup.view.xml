@@ -246,6 +246,17 @@
           </VBox>
         </Panel>
 
+        <!-- v2.6.0 Technical programs: transaction ZABBOLT and one transaction per program -->
+        <Panel headerText="{i18n>techTitle}" class="boltPanel" visible="{app>/isAdmin}">
+          <VBox class="boltFields">
+            <FormattedText htmlText="{i18n>whyTech}" class="boltWhy"/>
+            <FormattedText htmlText="{i18n>techList}"/>
+            <Button text="{i18n>techOpen}" icon="sap-icon://source-code" type="Emphasized" press=".onOpenTechPrograms"
+                    tooltip="{i18n>techTooltip}" class="sapUiSmallMarginTop"/>
+            <Text text="{i18n>techHint}" class="boltHint"/>
+          </VBox>
+        </Panel>
+
         <!-- Advanced: the SAP side of the connections and the conventions -->
         <Panel headerText="{i18n>cfgAdvanced}" expandable="true" expanded="false" class="boltPanel">
           <VBox class="boltFields">

@@ -193,6 +193,15 @@
   <dt>Smart Form name prefixes</dt><dd>One or two prefixes, comma separated (default <code>Z,Y</code>) - which forms the Smart Forms list shows.</dd>
   <dt>Count output volume</dt><dd>The legacy grab counts how often each output type printed (NACE, numbers only).</dd>
 </dl>
+<h4>Technical programs (transaction ZABBOLT, administrators)</h4>
+<p>Every technical program of Bolt is in one SAP transaction, <code>ZABBOLT</code>. <strong>Open technical programs (ZABBOLT)</strong> - in the Setup panel on the start page and on the Setup page, for administrators - opens it in SAP GUI for HTML in a new browser tab, in the same client; in SAP GUI enter <code>ZABBOLT</code> directly. abapGit is deliberately not part of it.</p>
+<p>The screen describes every entry; choose one and press <strong>Execute (F8)</strong>:</p>
+<dl>
+  <dt>Scheduled jobs</dt><dd><strong>1 ZABBOLTSYNC</strong> - read statuses, send drafts (<code>ZABR_BOLT_SYNC</code>, job <code>Z_AB_HR_BOLT_SYNC</code> every 15 minutes). <strong>2 ZABBOLTDRVIX</strong> - driver index and complexity (<code>ZABR_BOLT_DRIVER_INDEX</code>, job <code>Z_AB_DA_BOLT_DRIVER_INDEX</code> daily). Under each description: the last background run of the past 7 days (finished or <em>CANCELLED</em>) and the next scheduled run, or <em>NOT SCHEDULED</em>. Tick <em>Schedule as background job</em> (and the user the job runs under) to create the job from here - every 15 minutes starting now, or daily at 02:00 starting tomorrow; it asks once more, and a job that is already scheduled is not created twice. Without the tick the program's own selection screen opens (F9 there runs it once in background).</dd>
+  <dt>One-time and on-request runs</dt><dd><strong>3 ZABBOLTIMPORT</strong> - import migrations from GitHub (<code>ZABR_BOLT_IMPORT</code>, see <em>3 Migrations</em>). <strong>4 ZABBOLTTEST</strong> - backend self-test (<code>ZABR_BOLT_SELFTEST</code>: exports one form like a Commit, checks GitHub and the AI provider) after installation, after an upgrade or when sending fails.</dd>
+  <dt>Maintenance and checks</dt><dd><strong>5</strong> one Bolt table, display only (choose it under <em>Table to display</em>) - Bolt keeps its tables itself, the settings are changed on this Setup page, and the secrets table (token, AI key) is never shown. <strong>6</strong> <code>SM37</code> background jobs, <strong>7</strong> <code>STVARV</code> switches such as <code>ZAB_BOLT_NOTIFY_OFF</code>, <strong>8</strong> <code>SOST</code> e-mails sent by Bolt, <strong>9</strong> <code>STRUST</code> certificates for GitHub and the AI provider.</dd>
+</dl>
+<p>Each program is started through its own transaction with the authorization check, so the role (<code>S_TCODE</code>) decides who may run what. The link needs SAP GUI for HTML (SICF service <code>/sap/bc/gui/sap/its/webgui</code>) active in this system.</p>
 <h4>Reset connections (administrators)</h4>
 <p>For a fresh start with new connections (another GitHub account or repository, another AI provider, a moved system). <strong>Reset all connections...</strong> at the bottom of the Setup page asks twice:</p>
 <ol>
@@ -221,7 +230,8 @@
   <li><strong>STRUST</strong>: the root and intermediate certificates of <code>api.github.com</code> in the PSE of <em>Advanced - SSL client identity</em> (default <em>SSL Client Anonymous</em>), then SMICM - Exit Soft.</li>
   <li>A proxy, if needed: SICF - Client - Proxy Settings.</li>
   <li>Roles: S_SERVICE for the OData service group <code>ZAB_UI_BOLT_O4</code> for all users; <code>S_TABU_NAM</code> on table <code>ZABT_BOLT_SECRT</code> for Basis only.</li>
-  <li>Jobs: <code>ZABR_BOLT_SYNC</code> every 15 minutes, <code>ZABR_BOLT_DRIVER_INDEX</code> daily (since 2.5.0 it also keeps the complexity of every form for the Smart Forms tab - its first run rates all forms, so run it in background). Once, if migrations were started before Bolt: <code>ZABR_BOLT_IMPORT</code> (see <em>3 Migrations</em>). Run the driver index once after installation - until then the Setup panel shows <em>Driver index not built</em> and only NACE drivers are known (see <em>Glossary - Driver index</em>).</li>
+  <li>Transactions (role <code>S_TCODE</code>, administrators and Basis): <code>ZABBOLT</code> (all technical programs in one place, see <em>Setup page - Technical programs</em>) and <code>ZABBOLTSYNC</code>, <code>ZABBOLTDRVIX</code>, <code>ZABBOLTIMPORT</code>, <code>ZABBOLTTEST</code>. Scheduling a job under another user needs <code>S_BTCH_NAM</code>. The link from the app needs SAP GUI for HTML (SICF <code>/sap/bc/gui/sap/its/webgui</code>) active.</li>
+  <li>Jobs (can be scheduled from <code>ZABBOLT</code>): <code>ZABR_BOLT_SYNC</code> every 15 minutes, <code>ZABR_BOLT_DRIVER_INDEX</code> daily (since 2.5.0 it also keeps the complexity of every form for the Smart Forms tab - its first run rates all forms, so run it in background). Once, if migrations were started before Bolt: <code>ZABR_BOLT_IMPORT</code> (see <em>3 Migrations</em>). Run the driver index once after installation - until then the Setup panel shows <em>Driver index not built</em> and only NACE drivers are known (see <em>Glossary - Driver index</em>).</li>
 </ul>
 <h4>GitHub</h4>
 <ul>
@@ -292,6 +302,11 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.6.0</h4>
+<ul>
+  <li><strong>All technical programs in one transaction, ZABBOLT</strong>: the two jobs with their last and next run (and scheduling them from there), the import, the self-test, the Bolt tables (display only) and SM37, STVARV, SOST, STRUST - each described on the screen. Every program also has its own transaction: <code>ZABBOLTSYNC</code>, <code>ZABBOLTDRVIX</code>, <code>ZABBOLTIMPORT</code>, <code>ZABBOLTTEST</code>.</li>
+  <li><strong>Open technical programs (ZABBOLT)</strong> in the Setup panel and on the Setup page (administrators) opens it in a new browser tab. abapGit is not part of it. See <em>Setup page - Technical programs</em>.</li>
+</ul>
 <h4>2.5.0</h4>
 <ul>
   <li><strong>Complexity on the Smart Forms tab</strong>: every form shows <em>High</em>, <em>Medium</em> or <em>Low</em>, with a filter and in the spreadsheet export. Worked out from the form itself and kept in SAP by the daily job <code>ZABR_BOLT_DRIVER_INDEX</code> - only new and changed forms are rated again. See <em>1 Smart Forms</em>.</li>
