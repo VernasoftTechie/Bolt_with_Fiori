@@ -79,7 +79,7 @@
 <h4>Filters</h4>
 <p><em>All</em>, <em>Needs me</em> (waiting on you - highlighted, and counted on the tab), <em>In progress</em>, <em>Stopped</em>, <em>Completed</em>. <em>Show replaced runs</em> also lists stopped runs that were re-processed.</p>
 <h4>Migrations that started before Bolt (import)</h4>
-<p>Migrations that are on GitHub but were never committed from this system - tickets started with the Bolt Console web app, or committed from another SAP system - are brought into this list by report <code>ZABR_BOLT_IMPORT</code> (administrators, SE38). It reads every branch of the target repository and, for each migration not in Bolt yet, saves its serial number (the one in its status file when it is free here, otherwise the next one), status, dates, complexity, one history row per status-file entry and its files. Nothing is written to GitHub, and migrations already in Bolt are not touched.</p>
+<p>Migrations that are on GitHub but were never committed from this system - tickets started with the Bolt Console web app, or committed from another SAP system - are brought into this list by report <code>ZABR_BOLT_IMPORT</code> (SE38, any user ID - for example the development user that pulls Bolt with abapGit). Enter the Fiori user in <em>Initiator: Fiori user ID</em>: it becomes the initiator of migrations whose Queued entry names no user of this system (all web-app tickets), and Bolt e-mails go to the initiator. It reads every branch of the target repository and, for each migration not in Bolt yet, saves its serial number (the one in its status file when it is free here, otherwise the next one), status, dates, complexity, one history row per status-file entry and its files. Nothing is written to GitHub, and migrations already in Bolt are not touched.</p>
 <ul>
   <li>Run it first with <em>Test run</em> (the default) and read the list: <em>To import</em>, or <em>Skipped</em> with the reason (already in Bolt, no status file, a copied test branch, a form that does not exist on this system).</li>
   <li>Then run it again without <em>Test run</em>. The migrations appear here at once; from then on they are read from GitHub like every other migration, and their e-mails go to the user named in the Queued entry (or to <em>Initiator if user unknown</em>).</li>
@@ -274,6 +274,10 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.3.1</h4>
+<ul>
+  <li><code>ZABR_BOLT_IMPORT</code> runs under any user ID - no Bolt administrator needed, because the Fiori user and the development user are different IDs. New selection label <em>Initiator: Fiori user ID</em> - enter the Fiori user there.</li>
+</ul>
 <h4>2.3.0</h4>
 <ul>
   <li><strong>Import migrations from GitHub</strong>: report <code>ZABR_BOLT_IMPORT</code> (administrators) brings migrations that started before Bolt - with the web app or from another SAP system - into the <em>3 Migrations</em> tab with their serial number, status, dates and history. Test run first; nothing is written to GitHub. See <em>3 Migrations</em>.</li>
