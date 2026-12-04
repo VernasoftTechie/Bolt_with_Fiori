@@ -15,7 +15,7 @@
 "! given. Afterwards ZABR_BOLT_SYNC keeps the imported migrations current.
 "! Direct table writes (not EML): the import must keep the original creation
 "! time and initiator, which the managed BO would overwrite. Called only by
-"! ZABR_BOLT_IMPORT (administrators), under the same serial-number lock as
+"! ZABR_BOLT_IMPORT (any user ID), under the same serial-number lock as
 "! the Commit of the Smart Forms tab.
 CLASS zcl_ab_bolt_import DEFINITION
   PUBLIC
