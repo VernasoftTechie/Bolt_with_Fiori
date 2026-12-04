@@ -272,6 +272,7 @@ CLASS zcl_ab_bolt_notify IMPLEMENTATION.
                         WHEN `question` THEN `Question`
                         WHEN `change`   THEN `Change requested`
                         WHEN `concern`  THEN `Concern raised`
+                        WHEN `codecheck` THEN `Code check failed`
                         ELSE |Answer ({ iv_kind })| ).
   ENDMETHOD.
 

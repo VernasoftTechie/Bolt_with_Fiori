@@ -32,6 +32,8 @@ etag master LocalChanged
   action resume result [1] $self;
   action saveLegacyDocs parameter ZAB_CDS_A_BOLT_DOCS_P result [1] $self;
   action aiSummary result [1] ZAB_CDS_A_BOLT_TEXT_R;
+  // v2.4.0: pre-activation code check of the branch in this system; result = report (markdown)
+  action checkCode result [1] ZAB_CDS_A_BOLT_TEXT_R;
 
   association _History { internal create; }
   association _File { internal create; }

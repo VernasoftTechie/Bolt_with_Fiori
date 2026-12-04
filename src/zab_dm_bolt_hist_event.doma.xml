@@ -102,6 +102,18 @@
      <DOMVALUE_L>IMPORTED</DOMVALUE_L>
      <DDTEXT>Imported from GitHub</DDTEXT>
     </DD07V>
+    <DD07V>
+     <VALPOS>0016</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>CODE_OK</DOMVALUE_L>
+     <DDTEXT>Code check passed</DDTEXT>
+    </DD07V>
+    <DD07V>
+     <VALPOS>0017</VALPOS>
+     <DDLANGUAGE>E</DDLANGUAGE>
+     <DOMVALUE_L>CODE_FAILED</DOMVALUE_L>
+     <DDTEXT>Code check failed</DDTEXT>
+    </DD07V>
    </DD07V_TAB>
   </asx:values>
  </asx:abap>
