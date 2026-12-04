@@ -47,6 +47,12 @@ CLASS zcl_ab_bolt_form_export DEFINITION
       IMPORTING iv_xml           TYPE string
       RETURNING VALUE(rs_signal) TYPE ty_signal.
 
+    "! Complexity of a Smart Form of this system (export_xml + complexity);
+    "! ok = false when the form cannot be exported. v2.4.1.
+    CLASS-METHODS complexity_of_form
+      IMPORTING iv_formname      TYPE string
+      RETURNING VALUE(rs_signal) TYPE ty_signal.
+
     "! Custom Smart Styles named in the form XML (STDSTYLE / STYLE_NAME elements,
     "! checked on a real export: ymmgrnnote.xml),
     "! sorted, without duplicates. Standard SAP styles (not Z/Y) are left out.
@@ -195,6 +201,17 @@ CLASS zcl_ab_bolt_form_export IMPLEMENTATION.
     rv_score = COND #( WHEN iv_value >= iv_high THEN 2
                        WHEN iv_value >= iv_low  THEN 1
                        ELSE 0 ).
+  ENDMETHOD.
+
+
+  METHOD complexity_of_form.
+    TRY.
+        DATA(lv_xml) = export_xml( iv_formname ).
+      CATCH cx_root ##CATCH_ALL.
+        rs_signal-ok = abap_false.
+        RETURN.
+    ENDTRY.
+    rs_signal = complexity( lv_xml ).
   ENDMETHOD.
 
 
