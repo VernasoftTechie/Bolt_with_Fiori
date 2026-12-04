@@ -36,4 +36,8 @@ define custom entity ZAB_CDS_CE_BOLT_SYSINFO
       IndexBuilt    : abap_boolean;
       @EndUserText.label: 'App version'
       AppVersion    : abap.char( 20 );
+      @EndUserText.label: 'Production system (confirmed)'
+      ProdSystem    : abap_boolean;
+      @EndUserText.label: 'Client role (SCC4)'
+      ClientRole    : abap.char( 1 );
 }
