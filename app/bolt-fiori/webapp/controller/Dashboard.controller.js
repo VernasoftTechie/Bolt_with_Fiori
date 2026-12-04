@@ -30,7 +30,7 @@ sap.ui.define([
           formsAll: 0, formsAvailable: 0, formsActive: 0, formsStopped: 0, formsCompleted: 0,
           drafts: 0, migAll: 0, needs: 0, active: 0, stopped: 0, completed: 0
         },
-        forms: [], formsShown: [], formsBusy: false, formsError: "", search: "", formFilter: "all", selectedCount: 0,
+        forms: [], formsShown: [], formsBusy: false, formsError: "", search: "", formFilter: "all", cplxFilter: "all", selectedCount: 0,
         drafts: [], draftBusy: false,
         migrations: [], migrationsShown: [], migBusy: false, migSearch: "", migFilter: "all", showReplaced: false,
         lastRefreshText: "", aiText: "",
@@ -142,7 +142,9 @@ sap.ui.define([
       oView.setProperty("/formsError", "");
       try {
         var aForms = await this.service().list("/SmartForm");
-        aForms.forEach(function (o) { o.selected = false; o.Selectable = formatter.isX(o.Selectable); });
+        aForms.forEach(function (o) {
+          o.selected = false; o.Selectable = formatter.isX(o.Selectable); o.ComplexityStale = formatter.isX(o.ComplexityStale);
+        });
         oView.setProperty("/forms", aForms);
         oView.setProperty("/counts/formsAll", aForms.length);
         oView.setProperty("/counts/formsAvailable", aForms.filter(function (o) { return o.Selectable; }).length);
@@ -164,7 +166,10 @@ sap.ui.define([
       var oView = this.getView().getModel("view");
       var sSearch = (oView.getProperty("/search") || "").trim().toLowerCase();
       var sFilter = oView.getProperty("/formFilter");
+      var sCplx = oView.getProperty("/cplxFilter") || "all";
       var aShown = (oView.getProperty("/forms") || []).filter(function (o) {
+        if (sCplx === "none" && o.Complexity) { return false; }
+        if (sCplx !== "all" && sCplx !== "none" && o.Complexity !== sCplx) { return false; }
         if (sFilter === "available" && !o.Selectable) { return false; }
         if (sFilter !== "all" && sFilter !== "available" && o.MigState !== sFilter) { return false; }
         if (!sSearch) { return true; }
@@ -225,6 +230,8 @@ sap.ui.define([
         { label: this.i18n("colOutputTypes"), property: "OutputTypes" },
         { label: this.i18n("colChangedBy"), property: "ChangedBy" },
         { label: this.i18n("colChanged"), property: "ChangedOn" },
+        { label: this.i18n("colComplexity"), property: "Complexity" },
+        { label: this.i18n("colComplexityDetail"), property: "ComplexityInfo" },
         { label: this.i18n("colMigration"), property: "stateText" }
       ];
       var aRows = this.getView().getModel("view").getProperty("/formsShown").map(function (o) {

@@ -98,6 +98,7 @@ sap.ui.define([
       }
       oApp.setProperty("/sys", oSys);
       oApp.setProperty("/isAdmin", formatter.isX(oSys.IsAdmin));
+      oApp.setProperty("/isProd", formatter.isX(oSys.ProdSystem));
       oApp.setProperty("/ready", {
         github: formatter.isX(oSys.GitHubReady),
         repo: formatter.isX(oSys.RepoReady),

@@ -13,8 +13,14 @@ The same help is in the app: `app/bolt-fiori/webapp/help/help.html`. Keep the tw
 ## 1. Choose the Smart Forms to migrate — *1 Smart Forms*
 
 - Every custom Smart Form of this system is listed, with package, *Printed by* (driver programs and
-  output types) and last change. Filter with the counts (*All, Can be selected, In migration,
-  Stopped, Completed*) and search.
+  output types), last change and **complexity** (v2.5.0). Filter with the counts (*All, Can be selected,
+  In migration, Stopped, Completed*), by complexity, and search.
+- **Complexity** — High / Medium / Low, hover for what was counted. A structural first impression of the
+  form, worked out from the form itself in this system (same rating as at *Commit*) by the daily job
+  `ZABR_BOLT_DRIVER_INDEX` and kept in table `ZABT_BOLT_FCPLX`: the list never exports forms while you
+  wait. Only new forms and forms changed since the last run are rated again (STXFADM last change date and
+  time). *Not calculated* = a form the job has not seen yet; *changed since - next daily run* = changed
+  after the rating. The job's selection *Recalculate all complexity* rates every form again.
 - Tick the forms → **Next (n)** → check the list → **Commit**.
 - Each form gets the next **serial number** and its own GitHub branch. Its legacy files are produced
   in SAP and sent automatically — the dialog shows the result per form. Nothing has to be
@@ -90,7 +96,7 @@ Bolt Console web app, or committed from another SAP system.
   where it was. To start over instead, select the form again on the Smart Forms tab.
 - **Legacy documents** — add more reference files, or take files off the list (the branch keeps
   them), then **Save changes**.
-- **Code check** (v2.4.0) — before you pull and activate, **Check code** runs the ABAP syntax check
+- **Code check** (v2.4.0; hidden once the system is confirmed as production, v2.5.0) — before you pull and activate, **Check code** runs the ABAP syntax check
   in this system on the branch: the form interface (`src/*.sfpi.xml`: types, parameters, global data,
   initialization, form routines, declared input/output fields) and the driver change
   (`docs/driver_change/*.abap`, checked inside its program; a warning if the program here differs from
@@ -104,6 +110,14 @@ Bolt Console web app, or committed from another SAP system.
 
 *Open setup* on the right. See `04_installation.md` part D. Only users listed under
 *Administrators* can change it; everybody can see it.
+
+**System role (v2.5.0).** Bolt runs where the real Smart Forms are — in the end the production system —
+while the migration code is pulled and activated in development. Once Bolt has moved to production, an
+administrator chooses **Confirm move to production** (asked once more; user and time recorded). Then
+*Check code* is switched off on every migration page (activation in development checks the code) and the
+start page shows *Production* next to the system; everything else is unchanged. **Switch back to
+development / test** undoes it. The panel also shows the SCC4 client role and warns when SCC4 says
+production but it is not confirmed yet.
 
 **Required**: GitHub connection, target repository, and once report `ZABR_BOLT_DRIVER_INDEX`. **Optional**:
 client name / administrators, AI provider, reference library, Advanced. Each section of the page starts with a

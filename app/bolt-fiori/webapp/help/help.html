@@ -34,10 +34,11 @@
   <dt>Package</dt><dd>The development package of the form.</dd>
   <dt>Printed by</dt><dd>Driver programs (from NACE and from the driver index) and, below, the output types (application/output type, e.g. <code>EF/NEU</code>).</dd>
   <dt>Last changed</dt><dd>Date and user of the last change of the form.</dd>
+  <dt>Complexity</dt><dd><em>High</em> (red), <em>Medium</em> (orange) or <em>Low</em> (green): a first impression of the form's structure - windows, tables and loops, conditions, languages, code nodes, graphics, interface size. Hover the value to see what was counted. It is worked out from the form itself in this system (the same rating the migration gets at <em>Commit</em>) by the daily background job <code>ZABR_BOLT_DRIVER_INDEX</code> and kept in SAP, so the list opens quickly. <em>Not calculated</em> = a new form the job has not seen yet; <em>changed since - next daily run</em> = the form was changed after the rating, the next run rates it again. The real effort also depends on the driver program and business rules, which the migration team sees after the legacy grab.</dd>
   <dt>Migration</dt><dd><em>Available</em>, or the migration of the form: <em>No. 12 - In Progress</em>, <em>No. 12 - draft</em>, <em>Stopped (No. 12) - can be re-processed</em>, <em>Migrated (No. 12)</em>. Click it to open the migration.</dd>
 </dl>
 <h4>Filters</h4>
-<p>Each filter shows its number: <em>All</em>, <em>Can be selected</em>, <em>In migration</em>, <em>Stopped</em>, <em>Completed</em>. The search looks in name, description, package, driver programs and output types.</p>
+<p>Each filter shows its number: <em>All</em>, <em>Can be selected</em>, <em>In migration</em>, <em>Stopped</em>, <em>Completed</em>. Next to the search, <em>Complexity</em> narrows the list to high, medium, low or not calculated. The search looks in name, description, package, driver programs and output types.</p>
 <h4>Which forms can be selected</h4>
 <ul>
   <li><strong>Available</strong> forms (never migrated) - yes.</li>
@@ -113,6 +114,7 @@
 <h4>Legacy documents</h4>
 <p>The reference files on the branch. Add files (drag and drop or choose) and mark files for removal, then <strong>Save changes</strong>. Added files are pushed to the branch; removed files only leave this list - the branch is not touched, because the engineer may be working from it.</p>
 <h4>Code check - before you activate</h4>
+<p>Not shown in the production system: once an administrator has confirmed on the Setup page that Bolt runs in production (<em>System role</em>), the code is checked when it is activated in the development system.</p>
 <p>Shown once the migration is on GitHub. <strong>Check code</strong> runs the ABAP syntax check in this system on what the engineer has put on the branch - nothing is pulled, activated or changed in SAP:</p>
 <ul>
   <li><strong>The form interface</strong> (<code>src/*.sfpi.xml</code>): its types, parameters, global data, initialization and form routines are checked together like a program, and every field listed as input or output of the initialization must be declared.</li>
@@ -160,6 +162,15 @@
   <dt>Administrators</dt><dd>SAP user IDs, comma separated. Saved when you leave the field. Your own user must be in the list (the app refuses a list without you, so nobody locks themselves out).</dd>
   <dt>Vernasoft e-mail addresses</dt><dd>E-mail addresses of the migration team, comma separated (up to 255 characters - a team mailbox keeps it short). Every answer sent in Bolt - confirmation, problem, question, change request, concern - is e-mailed to them, with the attached files. Blank = no e-mail. See <em>E-mail notifications</em>.</dd>
 </dl>
+<h4>System role</h4>
+<p>Bolt reads the real Smart Forms in the system where they are used - in the end the production system - while the migration code is pulled and activated in the development system.</p>
+<dl>
+  <dt>Client role</dt><dd>The role of this client in SCC4 (production, test, customizing, ...), for information.</dd>
+  <dt>Bolt runs as</dt><dd><em>Development / test system</em>, or <em>Production system (confirmed)</em> with who confirmed it and when.</dd>
+  <dt>Confirm move to production</dt><dd>Administrators, once Bolt has been moved to production. It asks once more and records your user and the time. From then on <em>Check code</em> is switched off on every migration page (the code is checked when it is activated in development); the Setup panel on the start page shows <em>Production</em> next to the system. Everything else works as before.</dd>
+  <dt>Switch back to development / test</dt><dd>Undoes it - <em>Check code</em> is available again. Also recorded.</dd>
+</dl>
+<p>A warning appears when SCC4 marks the client as production but it is not confirmed here yet, and a note when it is confirmed although SCC4 does not mark it as production.</p>
 <h4>1. Connections</h4>
 <dl>
   <dt>GitHub - Personal access token</dt><dd>Paste it once and choose <strong>Connect</strong>. It is checked with GitHub, stored in SAP and never shown again; the card then shows <em>Connected as &lt;login&gt;</em> and the token scopes. <strong>Disconnect</strong> removes it. <em>How do I create a token?</em> shows the steps: fine-grained token, only the migration repository, <em>Contents: Read and write</em> (plus <em>Administration</em> if Bolt should create the repository).</dd>
@@ -210,7 +221,7 @@
   <li><strong>STRUST</strong>: the root and intermediate certificates of <code>api.github.com</code> in the PSE of <em>Advanced - SSL client identity</em> (default <em>SSL Client Anonymous</em>), then SMICM - Exit Soft.</li>
   <li>A proxy, if needed: SICF - Client - Proxy Settings.</li>
   <li>Roles: S_SERVICE for the OData service group <code>ZAB_UI_BOLT_O4</code> for all users; <code>S_TABU_NAM</code> on table <code>ZABT_BOLT_SECRT</code> for Basis only.</li>
-  <li>Jobs: <code>ZABR_BOLT_SYNC</code> every 15 minutes, <code>ZABR_BOLT_DRIVER_INDEX</code> daily. Once, if migrations were started before Bolt: <code>ZABR_BOLT_IMPORT</code> (see <em>3 Migrations</em>). Run the driver index once after installation - until then the Setup panel shows <em>Driver index not built</em> and only NACE drivers are known (see <em>Glossary - Driver index</em>).</li>
+  <li>Jobs: <code>ZABR_BOLT_SYNC</code> every 15 minutes, <code>ZABR_BOLT_DRIVER_INDEX</code> daily (since 2.5.0 it also keeps the complexity of every form for the Smart Forms tab - its first run rates all forms, so run it in background). Once, if migrations were started before Bolt: <code>ZABR_BOLT_IMPORT</code> (see <em>3 Migrations</em>). Run the driver index once after installation - until then the Setup panel shows <em>Driver index not built</em> and only NACE drivers are known (see <em>Glossary - Driver index</em>).</li>
 </ul>
 <h4>GitHub</h4>
 <ul>
@@ -281,6 +292,11 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.5.0</h4>
+<ul>
+  <li><strong>Complexity on the Smart Forms tab</strong>: every form shows <em>High</em>, <em>Medium</em> or <em>Low</em>, with a filter and in the spreadsheet export. Worked out from the form itself and kept in SAP by the daily job <code>ZABR_BOLT_DRIVER_INDEX</code> - only new and changed forms are rated again. See <em>1 Smart Forms</em>.</li>
+  <li><strong>System role</strong> on the Setup page: an administrator confirms when Bolt has moved to the production system. In production <em>Check code</em> is switched off, because the code is checked when it is activated in development. See <em>Setup page</em>.</li>
+</ul>
 <h4>2.4.1</h4>
 <ul>
   <li>Migrations imported from GitHub show their complexity: web-app tickets have none in the status file, so <code>ZABR_BOLT_IMPORT</code> now calculates it from the Smart Form in this system. Run the report once more (test run, then real run) to add it to migrations imported before - result <em>Complexity added</em>.</li>

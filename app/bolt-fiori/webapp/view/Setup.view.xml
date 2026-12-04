@@ -42,6 +42,31 @@
           </VBox>
         </Panel>
 
+        <!-- v2.5.0 System role: an administrator confirms that Bolt now runs in the production system -->
+        <Panel headerText="{i18n>cfgProd}" class="boltPanel">
+          <VBox class="boltFields">
+            <FormattedText htmlText="{i18n>whyProd}" class="boltWhy"/>
+            <ObjectStatus title="{i18n>cfgProdRole}"
+                          text="{parts: ['app>/sys/ClientRole'], formatter: '.formatter.clientRoleText'}"/>
+            <ObjectStatus title="{i18n>cfgProdState}"
+                          text="{= ${app>/isProd} ? ${i18n>prodConfirmedState} : ${i18n>prodNotConfirmedState} }"
+                          state="{= ${app>/isProd} ? 'Information' : 'None' }" inverted="{app>/isProd}"/>
+            <Text visible="{= !!${app>/setup/ProdConfBy} }"
+                  text="{parts: ['app>/setup/ProdConfBy', 'app>/setup/ProdConfAt', 'app>/isProd'], formatter: '.formatter.prodChangedText'}"
+                  class="boltHint"/>
+            <MessageStrip visible="{= ${app>/sys/ClientRole} === 'P' &amp;&amp; !${app>/isProd} }" type="Warning" showIcon="true"
+                          text="{i18n>prodRoleMismatch}" class="sapUiTinyMarginTop"/>
+            <MessageStrip visible="{= ${app>/isProd} &amp;&amp; !!${app>/sys/ClientRole} &amp;&amp; ${app>/sys/ClientRole} !== 'P' }" type="Information" showIcon="true"
+                          text="{i18n>prodRoleNotP}" class="sapUiTinyMarginTop"/>
+            <HBox class="sapUiTinyMarginTop">
+              <Button text="{i18n>prodConfirm}" icon="sap-icon://shipping-status" type="Emphasized" press=".onConfirmProduction"
+                      visible="{= !${app>/isProd} }" enabled="{= ${app>/isAdmin} &amp;&amp; !${view>/cfgBusy} }"/>
+              <Button text="{i18n>prodRevoke}" icon="sap-icon://undo" press=".onRevokeProduction"
+                      visible="{app>/isProd}" enabled="{= ${app>/isAdmin} &amp;&amp; !${view>/cfgBusy} }"/>
+            </HBox>
+          </VBox>
+        </Panel>
+
         <!-- 1. Connections -->
         <Title text="{i18n>cfgConnections}" level="H2" class="boltSection"/>
         <HBox wrap="Wrap" class="boltCards">
