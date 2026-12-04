@@ -97,6 +97,17 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     panel hidden, switch back, panel shown, complexity column and filter. Not activated in SAP yet; unit tests
     `ZCL_AB_BOLT_COMPLEXITY`.
 
+14. **v2.6.0 transaction ZABBOLT (`ZABR_BOLT_CONSOLE`) + one transaction per program** — TRAN files copied from
+    a real abapGit serialization (`TSTC` with `CINFO gA==` = report transaction, `TSTCC` GUI flags, `TSTCT`).
+    `ZABBOLTSYNC` is in increment 3 (with `ZABR_BOLT_SYNC`), the others in 2; `ZABBOLT` calls a transaction of
+    a later increment only after checking `TSTC`. To check on activation: the selection screen (radio buttons
+    with `COMMENT … FOR FIELD` in one block, framed comments `/1(79)`), the `P_TAB` listbox
+    (`VRM_SET_VALUES`), the job status lines (`TBTCO`/`TBTCP` join), scheduling (`JOB_OPEN` / `SUBMIT … USER
+    … VIA JOB` / `JOB_CLOSE` with `PRDMINS` or `SDLSTRTDT`+`PRDDAYS`, refused when a job of the program is
+    S/P/Y/Z), the ALV of a dynamic table. Fiori: *Open technical programs (ZABBOLT)* builds
+    `/sap/bc/gui/sap/its/webgui?~transaction=ZABBOLT&sap-client=<client>` (mock-tested) — needs the WebGUI
+    SICF service and only works where the app and WebGUI share the host (on-premise launchpad, not BTP).
+
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 
 ## Parity with the Bolt Console web app
