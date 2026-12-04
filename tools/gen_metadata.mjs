@@ -154,7 +154,7 @@ const tpool = {
     ['R', '', 'Bolt - import migrations from GitHub'],
     ['S', 'CB_TEST', 'Test run (nothing saved)'],
     ['S', 'CB_ALL', 'Also forms not on this system'],
-    ['S', 'P_OWNER', 'Initiator if user unknown'],
+    ['S', 'P_OWNER', 'Initiator: Fiori user ID'],
     ['S', 'P_BRANCH', 'Branches (pattern, * = all)'],
   ],
   ZABR_BOLT_SELFTEST: [

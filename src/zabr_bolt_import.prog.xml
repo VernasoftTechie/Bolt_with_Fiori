@@ -31,7 +31,7 @@
     <item>
      <ID>S</ID>
      <KEY>P_OWNER</KEY>
-     <ENTRY>Initiator if user unknown</ENTRY>
+     <ENTRY>Initiator: Fiori user ID</ENTRY>
      <LENGTH>30</LENGTH>
     </item>
     <item>
