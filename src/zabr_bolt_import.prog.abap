@@ -1,7 +1,7 @@
 *&---------------------------------------------------------------------*
 *& Report ZABR_BOLT_IMPORT
 *&---------------------------------------------------------------------*
-*& Bolt - import migrations from GitHub (v2.3.0, administrators).
+*& Bolt - import migrations from GitHub (v2.3.0; any user ID since v2.3.1).
 *&
 *& Brings every migration branch of the target repository that this system's
 *& Bolt does not know yet into the Migrations tab: tickets started with the
@@ -12,6 +12,11 @@
 *&
 *& Run it first as a test run (default) and read the list; then run it again
 *& without "Test run". ZABR_BOLT_SYNC keeps the imported migrations current.
+*&
+*& Any user ID may run it (v2.3.1): the Fiori user and the development user
+*& (abapGit pull / push) are different IDs. Enter the Fiori user in
+*& "Initiator: Fiori user ID" - it becomes the initiator of migrations whose
+*& Queued entry names no user of this system, and Bolt e-mails go to it.
 *&---------------------------------------------------------------------*
 REPORT zabr_bolt_import.
 
@@ -21,11 +26,6 @@ PARAMETERS p_owner TYPE syuname DEFAULT sy-uname.
 PARAMETERS p_branch TYPE string LOWER CASE DEFAULT `*`.
 
 START-OF-SELECTION.
-  IF zcl_ab_bolt_config=>is_admin( ) = abap_false.
-    MESSAGE `Only Bolt administrators (Setup page) can import migrations.` TYPE 'S' DISPLAY LIKE 'E'.
-    RETURN.
-  ENDIF.
-
   DATA gt_log TYPE zcl_ab_bolt_import=>ty_t_log.
   TRY.
       gt_log = NEW zcl_ab_bolt_import( iv_test      = cb_test
