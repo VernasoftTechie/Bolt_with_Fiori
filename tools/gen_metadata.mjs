@@ -151,6 +151,13 @@ const tpool = {
     ['S', 'CB_TEST', 'Test run (nothing saved)'],
     ['S', 'CB_CPLX', 'Recalculate all complexity'],
   ],
+  ZABR_BOLT_CONSOLE: [
+    ['R', '', 'Bolt - technical programs (transaction ZABBOLT)'],
+    ['S', 'CB_JOB', 'Schedule as background job'],
+    ['S', 'P_JOBUSR', 'Job runs under user'],
+    ['S', 'P_TAB', 'Table to display (5)'],
+    ['S', 'P_ROWS', 'Maximum rows (5)'],
+  ],
   ZABR_BOLT_IMPORT: [
     ['R', '', 'Bolt - import migrations from GitHub'],
     ['S', 'CB_TEST', 'Test run (nothing saved)'],
@@ -281,6 +288,8 @@ const dil = [
   [/.ddls.asddls$/, /^zab_cds_(i|c|ce|a)_bolt_[a-z0-9_]+$/, 30, 'CDS ZAB_CDS_<I|C|CE|A>_BOLT_*'],
   [/.prog.abap$/, /^zabr_bolt_[a-z0-9_]+$/, 40, 'report ZABR_BOLT_*'],
   [/.clas.abap$/, /^(zcl_ab_bolt_|zcx_ab_bolt|zbp_ab_bolt_)[a-z0-9_]*$/, 30, 'class ZCL_AB_BOLT_* / ZCX_AB_BOLT / ZBP_AB_BOLT_*'],
+  // DIL transaction code: ZAA + descriptive text (no underscore), max 20.
+  [/\.tran\.xml$/, /^zab[a-z0-9]+$/, 20, 'transaction ZAB<text>'],
 ];
 for (const f of fs.readdirSync(src)) {
   for (const [ext, re, max, what] of dil) {
