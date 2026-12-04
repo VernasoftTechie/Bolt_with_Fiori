@@ -26,7 +26,8 @@ sap.ui.define([
       notice: "", error: "", text: "", msgFiles: [], hasMessage: false,
       stopNote: "", stopBusy: false, confirmBusy: false, busySend: false,
       docs: { list: [], add: [], dirty: false }, docsBusy: false,
-      aiBusy: false, aiText: ""
+      aiBusy: false, aiText: "",
+      codeBusy: false, codeText: ""
     };
   }
 
@@ -51,7 +52,7 @@ sap.ui.define([
     /** 2-minute refresh of the live status, never while the user is writing, staging files or waiting for an action. */
     _autoTick: function () {
       var oDet = this.getView().getModel("det");
-      var bBusy = ["/busy", "/stopBusy", "/confirmBusy", "/busySend", "/docsBusy", "/aiBusy"].some(function (s) { return oDet.getProperty(s); });
+      var bBusy = ["/busy", "/stopBusy", "/confirmBusy", "/busySend", "/docsBusy", "/aiBusy", "/codeBusy"].some(function (s) { return oDet.getProperty(s); });
       var bEditing = !!String(oDet.getProperty("/text") || "").trim() || (oDet.getProperty("/msgFiles") || []).length > 0
         || !!String(oDet.getProperty("/stopNote") || "").trim() || !!oDet.getProperty("/docs/dirty");
       if (bBusy || bEditing) {
@@ -306,6 +307,18 @@ sap.ui.define([
         that.takeMessages();
         oDet.setProperty("/aiText", (oResult && oResult.Text) || "");
       }, "det", "/aiBusy");
+    },
+
+    /** v2.4.0: syntax-check the interface and the driver changes on the branch in this system, before activating. */
+    onCheckCode: function () {
+      var that = this;
+      var oDet = this.getView().getModel("det");
+      this.withBusy(async function () {
+        var oResult = await that.service().action(service.migPath(that._sUuid), "checkCode", {});
+        that.takeMessages();
+        oDet.setProperty("/codeText", (oResult && oResult.Text) || "");
+        await that.load(true);
+      }, "det", "/codeBusy");
     }
   });
 });
