@@ -70,6 +70,9 @@ Bolt Console web app, or committed from another SAP system.
   other headings → engineer) plus *Imported from GitHub*, and one `ZABT_BOLT_FILE` row per file.
 - Serial no.: the one Bolt wrote into the Queued entry when free here, else the next free (oldest first).
   Created at = time of the Queued entry; initiator = the user of the Queued entry if that user exists here.
+- Complexity: from the Queued entry (Bolt tickets); web-app tickets have none there, so it is calculated
+  from the Smart Form in this system (v2.4.1). A migration already in Bolt without complexity gets it on
+  the next run (result *Complexity added*) — run the report again once for those imported with v2.3.x.
 - Never writes to GitHub; skips migrations already in Bolt (same branch, or same form and run).
   Same serial lock as *Commit*. Afterwards `ZABR_BOLT_SYNC` keeps them current.
 

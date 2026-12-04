@@ -79,7 +79,7 @@
 <h4>Filters</h4>
 <p><em>All</em>, <em>Needs me</em> (waiting on you - highlighted, and counted on the tab), <em>In progress</em>, <em>Stopped</em>, <em>Completed</em>. <em>Show replaced runs</em> also lists stopped runs that were re-processed.</p>
 <h4>Migrations that started before Bolt (import)</h4>
-<p>Migrations that are on GitHub but were never committed from this system - tickets started with the Bolt Console web app, or committed from another SAP system - are brought into this list by report <code>ZABR_BOLT_IMPORT</code> (SE38, any user ID - for example the development user that pulls Bolt with abapGit). Enter the Fiori user in <em>Initiator: Fiori user ID</em>: it becomes the initiator of migrations whose Queued entry names no user of this system (all web-app tickets), and Bolt e-mails go to the initiator. It reads every branch of the target repository and, for each migration not in Bolt yet, saves its serial number (the one in its status file when it is free here, otherwise the next one), status, dates, complexity, one history row per status-file entry and its files. Nothing is written to GitHub, and migrations already in Bolt are not touched.</p>
+<p>Migrations that are on GitHub but were never committed from this system - tickets started with the Bolt Console web app, or committed from another SAP system - are brought into this list by report <code>ZABR_BOLT_IMPORT</code> (SE38, any user ID - for example the development user that pulls Bolt with abapGit). Enter the Fiori user in <em>Initiator: Fiori user ID</em>: it becomes the initiator of migrations whose Queued entry names no user of this system (all web-app tickets), and Bolt e-mails go to the initiator. It reads every branch of the target repository and, for each migration not in Bolt yet, saves its serial number (the one in its status file when it is free here, otherwise the next one), status, dates, complexity, one history row per status-file entry and its files. Complexity comes from the status file; web-app tickets have none there, so it is calculated from the Smart Form in this system, the same way as at <em>Commit</em>. Nothing is written to GitHub, and migrations already in Bolt are not touched - except that a missing complexity is added (run the report again to fill it for migrations imported before 2.4.1).</p>
 <ul>
   <li>Run it first with <em>Test run</em> (the default) and read the list: <em>To import</em>, or <em>Skipped</em> with the reason (already in Bolt, no status file, a copied test branch, a form that does not exist on this system).</li>
   <li>Then run it again without <em>Test run</em>. The migrations appear here at once; from then on they are read from GitHub like every other migration, and their e-mails go to the user named in the Queued entry (or to <em>Initiator if user unknown</em>).</li>
@@ -281,6 +281,10 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.4.1</h4>
+<ul>
+  <li>Migrations imported from GitHub show their complexity: web-app tickets have none in the status file, so <code>ZABR_BOLT_IMPORT</code> now calculates it from the Smart Form in this system. Run the report once more (test run, then real run) to add it to migrations imported before - result <em>Complexity added</em>.</li>
+</ul>
 <h4>2.4.0</h4>
 <ul>
   <li><strong>Code check</strong> on a migration page: checks the form interface and the driver change on the branch with SAP's syntax check before you pull and activate them. Errors go to the engineer at once as a concern. See <em>A migration page</em>.</li>

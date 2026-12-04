@@ -74,6 +74,10 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     **Verified in SAP 2026-12-04 (v2.3.1):** activated after one fix (B22), test run then real run under
     the development user (no administrator check since v2.3.1): **6 migrations imported** — the web-app
     tickets; the Bolt-era tickets were already in Bolt.
+    **v2.4.1:** the 6 web-app tickets came in without complexity (their Queued entry has no
+    *Early complexity signal* line — checked on all branches). The import now calculates it with
+    `ZCL_AB_BOLT_FORM_EXPORT=>complexity_of_form` (same export + signal as Commit) and adds it to rows
+    already in Bolt whose complexity is empty (UPDATE of the two fields only). Not run in SAP yet.
 
 12. **v2.4.0 code check (`ZCL_AB_BOLT_CODE_CHECK`, action `checkCode`)** — `SYNTAX-CHECK FOR itab … DIRECTORY ENTRY`
     on a generated wrapper program `ZAB_BOLT_SFPI_CHECK` (never stored) built from the .sfpi.xml sections, and on

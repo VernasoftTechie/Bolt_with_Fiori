@@ -8,7 +8,8 @@
 *& Bolt Console web app, or committed from another SAP system. Each one gets
 *& its serial number (the one in its status file when it is free), status,
 *& dates, complexity, one history row per status-file entry and its files.
-*& Nothing is written to GitHub; migrations already in Bolt are not touched.
+*& Nothing is written to GitHub; migrations already in Bolt are not touched,
+*& except that a missing complexity is added from the Smart Form (v2.4.1).
 *&
 *& Run it first as a test run (default) and read the list; then run it again
 *& without "Test run". ZABR_BOLT_SYNC keeps the imported migrations current.
@@ -41,9 +42,13 @@ START-OF-SELECTION.
                             WHERE ( result = zcl_ab_bolt_import=>gc_result-imported
                                     OR result = zcl_ab_bolt_import=>gc_result-to_import )
                             NEXT lv_n = lv_n + 1 ).
+  DATA(gv_cplx) = REDUCE i( INIT lv_c = 0 FOR ls_cline IN gt_log
+                            WHERE ( result = zcl_ab_bolt_import=>gc_result-cplx_add
+                                     OR result = zcl_ab_bolt_import=>gc_result-cplx_test )
+                            NEXT lv_c = lv_c + 1 ).
   MESSAGE COND string( WHEN cb_test = abap_true
-                       THEN |Test run: { gv_done } migration(s) would be imported - nothing was saved.|
-                       ELSE |{ gv_done } migration(s) imported. They are on the Migrations tab now.| ) TYPE 'S'.
+                       THEN |Test run: { gv_done } migration(s) would be imported, complexity added to { gv_cplx } - nothing was saved.|
+                       ELSE |{ gv_done } migration(s) imported, complexity added to { gv_cplx }. See the Migrations tab.| ) TYPE 'S'.
 
   TRY.
       cl_salv_table=>factory( IMPORTING r_salv_table = DATA(go_alv)
