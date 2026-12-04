@@ -3,8 +3,9 @@ sap.ui.define([
   "sap/m/MessageToast",
   "sap/m/MessageBox",
   "vernasoft/boltfiori/model/formatter",
-  "vernasoft/boltfiori/model/service"
-], function (Controller, MessageToast, MessageBox, formatter, service) {
+  "vernasoft/boltfiori/model/service",
+  "sap/m/library"
+], function (Controller, MessageToast, MessageBox, formatter, service, mLibrary) {
   "use strict";
 
   // Same picker rules as the web app's FilePicker.jsx (accept list), plus a size cap
@@ -74,6 +75,19 @@ sap.ui.define([
       if (sText) {
         MessageToast.show(sText, { duration: 5000, width: "30rem" });
       }
+    },
+
+    /**
+     * v2.6.0: opens transaction ZABBOLT (all technical programs of Bolt) in SAP GUI for
+     * HTML in a new browser tab, in the client the app runs in. The app and WebGUI are
+     * served by the same SAP system (on-premise), so the path is relative.
+     * S_TCODE decides in SAP who may start it; abapGit is deliberately not part of it.
+     */
+    onOpenTechPrograms: function () {
+      var sClient = this.appModel().getProperty("/sys/Client");
+      var sUrl = "/sap/bc/gui/sap/its/webgui?~transaction=ZABBOLT" +
+        (sClient ? "&sap-client=" + encodeURIComponent(sClient) : "");
+      mLibrary.URLHelper.redirect(sUrl, true);
     },
 
     /**

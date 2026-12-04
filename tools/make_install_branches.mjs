@@ -31,8 +31,8 @@ export function incrementOf(file) {
   const f = path.basename(file);
   if (f === 'package.devc.xml' || /\.(doma|dtel|tabl)\.xml$/.test(f)) return 1;
   if (/\.(srvd|srvb|g4ba)\./.test(f)) return 4;
-  if (/\.(ddls|bdef)\./.test(f) || /^zbp_ab_bolt_/.test(f) || /^zcl_ab_bolt_q_/.test(f) || /^zabr_bolt_sync\./.test(f)) return 3;
-  if (/^(zcx_ab_bolt|zcl_ab_bolt_|zabr_bolt_)/.test(f)) return 2;
+  if (/\.(ddls|bdef)\./.test(f) || /^zbp_ab_bolt_/.test(f) || /^zcl_ab_bolt_q_/.test(f) || /^zabr_bolt_sync\./.test(f) || f === 'zabboltsync.tran.xml') return 3;
+  if (/^(zcx_ab_bolt|zcl_ab_bolt_|zabr_bolt_)/.test(f) || /^zabbolt[a-z]*\.tran\.xml$/.test(f)) return 2;
   throw new Error(`No increment rule for ${file} - add one in tools/make_install_branches.mjs`);
 }
 
