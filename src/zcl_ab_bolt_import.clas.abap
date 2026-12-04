@@ -199,7 +199,11 @@ CLASS zcl_ab_bolt_import IMPLEMENTATION.
     gv_test      = iv_test.
     gv_all_forms = iv_all_forms.
     gv_owner     = COND #( WHEN iv_owner IS INITIAL THEN sy-uname ELSE iv_owner ).
-    gv_pattern   = COND #( WHEN condense( iv_pattern ) IS INITIAL THEN `*` ELSE condense( iv_pattern ) ).
+    " IS INITIAL takes no built-in function as operand (BUILD_ISSUES_LOG B22).
+    gv_pattern   = condense( iv_pattern ).
+    IF gv_pattern IS INITIAL.
+      gv_pattern = `*`.
+    ENDIF.
   ENDMETHOD.
 
 
