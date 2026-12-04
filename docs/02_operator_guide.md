@@ -53,12 +53,16 @@ The same help is in the app: `app/bolt-fiori/webapp/help/help.html`. Keep the tw
   staged; *Read from GitHub hh:mm* is the time of the last read. *open 3 d* under the
   status date = time since the commit (*took* when completed). *Export* saves the list.
 
-### Migrations started before Bolt — report `ZABR_BOLT_IMPORT` (v2.3.0, administrators)
+### Migrations started before Bolt — report `ZABR_BOLT_IMPORT` (v2.3.0; any user ID since v2.3.1)
 
 Brings every migration that is on GitHub but not in this system's Bolt into the list: tickets of the
 Bolt Console web app, or committed from another SAP system.
-- SE38 → `ZABR_BOLT_IMPORT`. Selection: *Test run* (default on), *Also forms not on this system*,
-  *Initiator if user unknown* (default: you), *Branches* (pattern, `*` = all).
+- SE38 → `ZABR_BOLT_IMPORT`. Any user ID may run it (no Bolt administrator needed) — e.g. the
+  development user that pulls Bolt with abapGit.
+- Selection: *Test run* (default on), *Also forms not on this system*, *Initiator: Fiori user ID*
+  (default: you — **enter the Fiori user**: it becomes the initiator of every migration whose Queued
+  entry names no user of this system, i.e. all web-app tickets, and Bolt e-mails go to the initiator),
+  *Branches* (pattern, `*` = all).
 - Per branch with the Setup prefix: reads the status file (`<status folder>/*_status.md`), checks the
   file belongs to that branch (its title gives the branch name — copied test branches are skipped), takes
   the form from the legacy-grab snapshot `<branch>/<FORM>.md` (else the title), and saves one
