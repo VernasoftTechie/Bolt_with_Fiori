@@ -93,6 +93,7 @@ const ACTIONS = {
     resume: { params: {}, returns: 'self' },
     saveLegacyDocs: { params: { FilesJson: S, RemoveIds: S }, returns: 'self' },
     aiSummary: { params: {}, returns: 'text' },
+    checkCode: { params: {}, returns: 'text' },
   },
   Setup: {
     initialize: { static: true, params: {}, returns: 'self' },
@@ -285,7 +286,7 @@ function sysInfo() {
   const admins = (s.AdminUsers || '').toUpperCase().split(',').map((x) => x.trim()).filter(Boolean);
   return { SystemId: SYSID, Client: '100', HostName: 's4d-app01 (example)', UserName: ME, CustomerName: s.CustomerName, SetupExists: true,
     IsAdmin: !admins.length || admins.includes(ME), AdminsDefined: admins.length > 0, GitHubReady: github, RepoReady: repo, AiReady: ai,
-    Live: github && repo && ai, RepoUrl: s.GhRepo ? `https://github.com/${s.GhRepo}` : '', IndexBuilt: true, AppVersion: '2.3.1 (mock)' };
+    Live: github && repo && ai, RepoUrl: s.GhRepo ? `https://github.com/${s.GhRepo}` : '', IndexBuilt: true, AppVersion: '2.4.0 (mock)' };
 }
 
 // --------------------------------------------------------------- helpers
@@ -656,6 +657,30 @@ async function runAction(set, keys, name, p, messages) {
       touch(self);
       messages.push(msg(`Legacy documents saved: ${add.length} added (pushed to the branch), ${removed} removed from this list (left untouched on the branch).`));
       return one(self);
+    }
+    case 'checkCode': {
+      needPushed();
+      await wait(1200);
+      const form = self.FormName;
+      const failed = !!sf && ['client', 'operator'].includes(sf.waitingOn); // mock: a hand-off fails, the rest passes
+      const lines = [
+        `Pre-activation code check in SAP system DCD client 400 (user ${ME}): 2 object(s), ${failed ? 1 : 0} error(s), 0 warning(s).`, '',
+        failed
+          ? `- **ERROR** ${form}_INT (interface): Initialization line 12: The field "LV_NO_SUCH_FIELD" is unknown. - code: \`gv_text = lv_no_such_field.\``
+          : `- **OK** ${form}_INT (interface): No syntax error in the types, parameters, global data and Initialization (84 code lines).`,
+        `- **OK** ${self.DriverProgs ? self.DriverProgs.split(/[ ,]+/)[0] : 'ZDRIVER'}: No syntax error.`,
+      ];
+      if (failed) lines.push('', 'The syntax check stops at the first error of each object: after the fix, run the check again.');
+      const text = lines.join('\n');
+      if (sf) {
+        if (failed) Object.assign(sf, { status: 'open_for_concerns', waitingOn: 'engineer', note: '' });
+        entry(self, failed ? 'Code check failed' : 'Code check passed', text);
+        syncRow(self);
+      }
+      touch(self); hist(self, failed ? 'CODE_FAILED' : 'CODE_OK');
+      messages.push(msg(failed ? 'Code check: 1 error(s) - do not activate yet. The engineer has been notified.'
+        : 'Code check passed (2 object(s), 0 warning(s)) - you can pull and activate.', failed ? 3 : 1));
+      return { body: { Text: text }, messages };
     }
     case 'aiSummary':
       needPushed();

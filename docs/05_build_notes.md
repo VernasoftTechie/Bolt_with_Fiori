@@ -71,6 +71,17 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     Rules mirrored and run against all 15 branches of the Dangote repository before writing the ABAP:
     11 to import, `ctxtest` skipped (copied status file), 3 without a status file skipped. Test: run
     with *Test run*, compare the list; unit tests `ZCL_AB_BOLT_IMPORT` (ABAP Unit).
+    **Verified in SAP 2026-12-04 (v2.3.1):** activated after one fix (B22), test run then real run under
+    the development user (no administrator check since v2.3.1): **6 migrations imported** — the web-app
+    tickets; the Bolt-era tickets were already in Bolt.
+
+12. **v2.4.0 code check (`ZCL_AB_BOLT_CODE_CHECK`, action `checkCode`)** — `SYNTAX-CHECK FOR itab … DIRECTORY ENTRY`
+    on a generated wrapper program `ZAB_BOLT_SFPI_CHECK` (never stored) built from the .sfpi.xml sections, and on
+    the driver change inlined into its main programs (`D010INC`, `READ REPORT` of the active source); RTTI
+    `describe_by_name` to tell table types from line types for TABLES parameters. Parsing mirrored in Node on
+    all 16 interfaces and 3 driver changes of the Dangote repository (no false findings, diff base round-trip
+    exact). Not verified in SAP yet: run the ABAP Unit tests of `ZCL_AB_BOLT_CODE_CHECK` (B22 is reproduced
+    there as the error case), then *Check code* on a migration with a pushed interface.
 
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 

@@ -13,6 +13,7 @@ use etag
   use action resume;
   use action saveLegacyDocs;
   use action aiSummary;
+  use action checkCode;
 
   use association _History;
   use association _File;
