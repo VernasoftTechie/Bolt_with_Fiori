@@ -75,6 +75,14 @@ installed, so the ABAP was reviewed by hand. Most likely to need a fix, highest 
     the development user (no administrator check since v2.3.1): **6 migrations imported** — the web-app
     tickets; the Bolt-era tickets were already in Bolt.
 
+12. **v2.4.0 code check (`ZCL_AB_BOLT_CODE_CHECK`, action `checkCode`)** — `SYNTAX-CHECK FOR itab … DIRECTORY ENTRY`
+    on a generated wrapper program `ZAB_BOLT_SFPI_CHECK` (never stored) built from the .sfpi.xml sections, and on
+    the driver change inlined into its main programs (`D010INC`, `READ REPORT` of the active source); RTTI
+    `describe_by_name` to tell table types from line types for TABLES parameters. Parsing mirrored in Node on
+    all 16 interfaces and 3 driver changes of the Dangote repository (no false findings, diff base round-trip
+    exact). Not verified in SAP yet: run the ABAP Unit tests of `ZCL_AB_BOLT_CODE_CHECK` (B22 is reproduced
+    there as the error case), then *Check code* on a migration with a pushed interface.
+
 Log every activation error and its fix in `docs/BUILD_ISSUES_LOG.md`.
 
 ## Parity with the Bolt Console web app

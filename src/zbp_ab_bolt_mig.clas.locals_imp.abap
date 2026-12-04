@@ -45,6 +45,9 @@ CLASS lhc_migration DEFINITION INHERITING FROM cl_abap_behavior_handler.
     METHODS aisummary FOR MODIFY
       IMPORTING keys FOR ACTION Migration~aiSummary RESULT result.
 
+    METHODS checkcode FOR MODIFY
+      IMPORTING keys FOR ACTION Migration~checkCode RESULT result.
+
     METHODS next_cid
       RETURNING VALUE(rv_cid) TYPE string.
 
@@ -109,7 +112,8 @@ CLASS lhc_migration IMPLEMENTATION.
                       %action-requestStop     = if_abap_behv=>auth-allowed
                       %action-resume          = if_abap_behv=>auth-allowed
                       %action-saveLegacyDocs  = if_abap_behv=>auth-allowed
-                      %action-aiSummary       = if_abap_behv=>auth-allowed ).
+                      %action-aiSummary       = if_abap_behv=>auth-allowed
+                      %action-checkCode       = if_abap_behv=>auth-allowed ).
   ENDMETHOD.
 
 
@@ -870,6 +874,56 @@ CLASS lhc_migration IMPLEMENTATION.
             RAISE EXCEPTION NEW zcx_ab_bolt( iv_text = lv_refusal ).
           ENDIF.
           APPEND VALUE #( %tky = ls_mig-%tky %param-Text = zcl_ab_bolt_mig_svc=>ai_summary( to_svc( ls_mig ) ) ) TO result.
+        CATCH zcx_ab_bolt INTO DATA(lx_error).
+          APPEND VALUE #( %tky = ls_mig-%tky ) TO failed-migration.
+          APPEND VALUE #( %tky = ls_mig-%tky %msg = msg( iv_severity = if_abap_behv_message=>severity-error
+                                                         iv_text     = lx_error->get_text( ) ) ) TO reported-migration.
+      ENDTRY.
+    ENDLOOP.
+  ENDMETHOD.
+
+
+  METHOD checkcode.
+    " v2.4.0 pre-activation code check: the interface and the driver changes on the
+    " branch are syntax-checked in this system before the client pulls and activates
+    " them. The result goes to the status file as a client entry (errors hand the
+    " migration back to the engineer) and to the screen.
+    READ ENTITIES OF zab_cds_i_bolt_mig IN LOCAL MODE
+      ENTITY Migration ALL FIELDS WITH CORRESPONDING #( keys )
+      RESULT DATA(lt_mig).
+
+    LOOP AT lt_mig INTO DATA(ls_mig).
+      TRY.
+          DATA(lv_refusal) = refusal( ls_mig ).
+          IF lv_refusal IS NOT INITIAL.
+            RAISE EXCEPTION NEW zcx_ab_bolt( iv_text = lv_refusal ).
+          ENDIF.
+          DATA(ls_result) = NEW zcl_ab_bolt_code_check( )->check_branch( condense( CONV string( ls_mig-BranchName ) ) ).
+          DATA(lv_report) = zcl_ab_bolt_code_check=>report( ls_result ).
+          DATA(ls_read) = zcl_ab_bolt_mig_svc=>post_code_check( is_mig = to_svc( ls_mig ) is_result = ls_result ).
+          IF ls_result-errors > 0.
+            " The Vernasoft addresses of the Setup page get the failed check (sent at save).
+            zcl_ab_bolt_notify=>queue_client( VALUE #( form_name  = ls_mig-FormName
+                                                       form_descr = ls_mig-FormDescr
+                                                       branch     = ls_mig-BranchName
+                                                       kind       = `codecheck`
+                                                       text       = lv_report
+                                                       user       = sy-uname ) ).
+          ENDIF.
+          apply_read( is_mig   = ls_mig
+                      is_read  = ls_read
+                      iv_event = COND #( WHEN ls_result-errors > 0 THEN zcl_ab_bolt_config=>gc_event-code_failed
+                                         ELSE zcl_ab_bolt_config=>gc_event-code_ok ) ).
+          APPEND VALUE #( %tky = ls_mig-%tky %param-Text = lv_report ) TO result.
+          APPEND VALUE #( %tky = ls_mig-%tky
+                          %msg = msg( iv_severity = COND #( WHEN ls_result-errors > 0 THEN if_abap_behv_message=>severity-warning
+                                                            ELSE if_abap_behv_message=>severity-success )
+                                      iv_text     = COND #( WHEN ls_result-errors > 0
+                                                            THEN |Code check: { ls_result-errors } error(s) - do not activate yet. The engineer has been notified.|
+                                                            WHEN ls_result-objects = 0
+                                                            THEN `Code check: nothing to check on the branch yet.`
+                                                            ELSE |Code check passed ({ ls_result-objects } object(s), { ls_result-warnings } warning(s)) - you can pull and activate.| ) ) )
+            TO reported-migration.
         CATCH zcx_ab_bolt INTO DATA(lx_error).
           APPEND VALUE #( %tky = ls_mig-%tky ) TO failed-migration.
           APPEND VALUE #( %tky = ls_mig-%tky %msg = msg( iv_severity = if_abap_behv_message=>severity-error

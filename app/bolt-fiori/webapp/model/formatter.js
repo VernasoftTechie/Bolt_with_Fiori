@@ -23,7 +23,8 @@ sap.ui.define([], function () {
     STATUS: "Status changed on the branch", CONFIRMED: "Manual activity confirmed", PROBLEM: "Problem reported",
     QUESTION: "Question asked", CHANGE: "Change requested", CONCERN: "Concern raised", STOPPED: "Stop requested",
     RESUMED: "Resumed", DOCS_ADDED: "Legacy documents added", DOCS_REMOVED: "Legacy documents removed from the list",
-    REPROCESSED: "Replaced by a re-process run", IMPORTED: "Imported from GitHub"
+    REPROCESSED: "Replaced by a re-process run", IMPORTED: "Imported from GitHub",
+    CODE_OK: "Code check passed", CODE_FAILED: "Code check failed"
   };
   var KINDS = {
     SNAPSHOT: "Legacy grab", XML: "Smart Form XML", STYLE: "Smart Style", DRIVER: "Driver source",
@@ -214,7 +215,7 @@ sap.ui.define([], function () {
         QUESTION: "sap-icon://question-mark", CHANGE: "sap-icon://edit", CONCERN: "sap-icon://comment",
         STOPPED: "sap-icon://stop", RESUMED: "sap-icon://media-play", DOCS_ADDED: "sap-icon://attachment",
         DOCS_REMOVED: "sap-icon://delete", REPROCESSED: "sap-icon://refresh",
-        IMPORTED: "sap-icon://download-from-cloud"
+        IMPORTED: "sap-icon://download-from-cloud", CODE_OK: "sap-icon://syntax", CODE_FAILED: "sap-icon://error"
       }[s] || "sap-icon://circle-task";
     },
 

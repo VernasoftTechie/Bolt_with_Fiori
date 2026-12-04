@@ -209,6 +209,16 @@
           </HBox>
         </Panel>
 
+        <!-- ===== v2.4.0 Pre-activation code check ===== -->
+        <Panel headerText="{i18n>codeCheck}" expandable="true" expanded="true" class="boltPanel sapUiSmallMarginTop"
+               visible="{= ${det>/mig/PushStatus} === 'PUSHED' &amp;&amp; !${det>/superseded} }">
+          <Text text="{i18n>codeCheckHint}" class="boltHint"/>
+          <Button text="{i18n>codeCheckRun}" icon="sap-icon://syntax" type="Emphasized" press=".onCheckCode"
+                  enabled="{= !${det>/codeBusy} }" class="sapUiTinyMarginTop"/>
+          <BusyIndicator visible="{det>/codeBusy}" size="1.5rem"/>
+          <FormattedText htmlText="{path: 'det>/codeText', formatter: '.formatter.markdown'}" visible="{= !!${det>/codeText} }" class="boltEntryText"/>
+        </Panel>
+
         <!-- ===== Status history (ZABT_BOLT_HIST - basic status, no texts) ===== -->
         <Panel headerText="{i18n>historyTitle}" expandable="true" expanded="true" class="boltPanel sapUiSmallMarginTop">
           <Table items="{path: 'det>/hist', templateShareable: false}" class="boltTable">

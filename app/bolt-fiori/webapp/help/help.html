@@ -112,6 +112,13 @@
 </ul>
 <h4>Legacy documents</h4>
 <p>The reference files on the branch. Add files (drag and drop or choose) and mark files for removal, then <strong>Save changes</strong>. Added files are pushed to the branch; removed files only leave this list - the branch is not touched, because the engineer may be working from it.</p>
+<h4>Code check - before you activate</h4>
+<p>Shown once the migration is on GitHub. <strong>Check code</strong> runs the ABAP syntax check in this system on what the engineer has put on the branch - nothing is pulled, activated or changed in SAP:</p>
+<ul>
+  <li><strong>The form interface</strong> (<code>src/*.sfpi.xml</code>): its types, parameters, global data, initialization and form routines are checked together like a program, and every field listed as input or output of the initialization must be declared.</li>
+  <li><strong>The driver change</strong> (<code>docs/driver_change/*.abap</code>): the new source is checked inside the program that uses it. If the program in this system is no longer the one the change was made from, you get a warning to tell the engineer.</li>
+</ul>
+<p>The result shows each object with <em>OK</em>, <em>WARNING</em> or <em>ERROR</em>, the line and SAP's message. With an error the check is written to the status file as a concern, the migration waits on the engineer, who is told at once - do not pull or activate until the engineer has fixed it and the check passes. A passed check is also written to the status file. The check stops at the first error of each object, so run it again after every fix. History event: <em>Code check passed / failed</em>.</p>
 <h4>Status history (in SAP)</h4>
 <p>Every event with time, user and the status after it: committed, sent, status changed, confirmed, problem, question, change, concern, stopped, resumed, documents added/removed, replaced. Kept in SAP for analysis; the messages themselves stay in the status file.</p>
 <h4>Files on the branch, AI summary</h4>
@@ -274,6 +281,11 @@
 
 <!-- section:whatsnew|What's new -->
 <h3>What's new</h3>
+<h4>2.4.0</h4>
+<ul>
+  <li><strong>Code check</strong> on a migration page: checks the form interface and the driver change on the branch with SAP's syntax check before you pull and activate them. Errors go to the engineer at once as a concern. See <em>A migration page</em>.</li>
+  <li>New history events <em>Code check passed</em> and <em>Code check failed</em>.</li>
+</ul>
 <h4>2.3.1</h4>
 <ul>
   <li><code>ZABR_BOLT_IMPORT</code> runs under any user ID - no Bolt administrator needed, because the Fiori user and the development user are different IDs. New selection label <em>Initiator: Fiori user ID</em> - enter the Fiori user there.</li>
